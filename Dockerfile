@@ -16,15 +16,17 @@ RUN pip install --no-cache-dir -r requirements.txt
 # Copy the Genovate backend source (app package + migrations + alembic.ini).
 COPY Backend/ /srv/genovate/
 
-# EpistemicOS kernel (private repo). Cloned at build time when EPISTEMICOS_TOKEN
-# is provided; without it the build still succeeds and bootstrap_nanoforge()
-# leaves the endpoint at 503. The kernel lands in /srv/epistemicos/kernel so the
-# directory can be placed on sys.path (see app/bootstrap.py).
+# EpistemicOS kernel (private repo). Use a checkout in the build context when
+# available, or clone it when EPISTEMICOS_TOKEN is provided. Otherwise the
+# NanoForge endpoint remains disabled.
 ARG EPISTEMICOS_REPO=OmniChainOrg/EpistemicOS
 ARG EPISTEMICOS_REF=main
 ARG EPISTEMICOS_TOKEN=
-RUN mkdir -p /srv/epistemicos \
- && if [ -n "$EPISTEMICOS_TOKEN" ]; then \
+RUN --mount=type=bind,source=.,target=/mnt/build-context \
+    mkdir -p /srv/epistemicos \
+ && if [ -d /mnt/build-context/epistemicos/kernel ]; then \
+      cp -r /mnt/build-context/epistemicos/kernel /srv/epistemicos/kernel; \
+    elif [ -n "$EPISTEMICOS_TOKEN" ]; then \
       git clone --depth 1 --branch "$EPISTEMICOS_REF" \
         "https://x-access-token:${EPISTEMICOS_TOKEN}@github.com/${EPISTEMICOS_REPO}.git" /tmp/epistemicos \
       && cp -r /tmp/epistemicos/kernel /srv/epistemicos/kernel \
