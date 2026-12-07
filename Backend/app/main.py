@@ -20,6 +20,7 @@ from .api import (
     provisioning,
     spend,
     websocket,
+    nanoforge,
 )
 
 @asynccontextmanager
@@ -69,6 +70,7 @@ app.include_router(forecast.router, prefix="/api/v1")
 app.include_router(chronothera.router, prefix="/api/v1")
 app.include_router(provisioning.router, prefix="/api/v1")
 app.include_router(spend.router, prefix="/api/v1")
+app.include_router(nanoforge.router, prefix="/api/v1")
 # WebSocket routes are mounted at the root (no /api/v1 prefix) since the
 # frontend already speaks `/ws/program/{program_id}` (PR #8).
 app.include_router(websocket.router)
