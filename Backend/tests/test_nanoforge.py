@@ -1,3 +1,6 @@
+import sys
+
+import pytest
 from fastapi.testclient import TestClient
 
 from app.api import nanoforge
@@ -61,4 +64,34 @@ def test_simulate_returns_503_when_runner_not_configured():
 
     resp = client.post("/api/v1/nanoforge/simulate", json={"target_shape": "sphere"})
 
+    assert resp.status_code == 503
+
+
+def test_bootstrap_registers_real_orchestrator(monkeypatch):
+    import os
+
+    from app import bootstrap
+
+    kernel_path = os.getenv("EPISTEMICOS_KERNEL_PATH", "")
+    if not kernel_path or not os.path.isdir(kernel_path):
+        pytest.skip("EPISTEMICOS_KERNEL_PATH not set to an EpistemicOS checkout")
+    monkeypatch.setattr(sys, "path", list(sys.path))
+
+    assert bootstrap.bootstrap_nanoforge() is True
+    resp = TestClient(app).post("/api/v1/nanoforge/simulate", json={"target_shape": "sphere"})
+
+    assert resp.status_code == 200
+    assert resp.json()["status"] == "SUCCESS"
+    assert resp.json()["design"]["gibbs_energy"] < 0
+
+
+def test_bootstrap_disables_endpoint_when_kernel_missing(monkeypatch):
+    from app import bootstrap
+
+    for name in ("kernel", "kernel.adjudication.defaults", "kernel.nanoforge"):
+        monkeypatch.setitem(sys.modules, name, None)
+    nanoforge.set_nanoforge_runner(_ApprovingRunner([DESIGN]))
+
+    assert bootstrap.bootstrap_nanoforge() is False
+    resp = TestClient(app).post("/api/v1/nanoforge/simulate", json={"target_shape": "sphere"})
     assert resp.status_code == 503
