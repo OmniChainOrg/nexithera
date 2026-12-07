@@ -3,6 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
 from .core.database import db
 from .core.storage import storage
+from .bootstrap import bootstrap_nanoforge
 from .api import (
     programs,
     assets,
@@ -20,6 +21,7 @@ from .api import (
     provisioning,
     spend,
     websocket,
+    nanoforge,
 )
 
 @asynccontextmanager
@@ -27,6 +29,7 @@ async def lifespan(app: FastAPI):
     """Startup and shutdown events."""
     # Startup
     await db.init()
+    bootstrap_nanoforge()
     try:
         await storage.init()
         print("✅ Database and storage initialized")
@@ -69,6 +72,7 @@ app.include_router(forecast.router, prefix="/api/v1")
 app.include_router(chronothera.router, prefix="/api/v1")
 app.include_router(provisioning.router, prefix="/api/v1")
 app.include_router(spend.router, prefix="/api/v1")
+app.include_router(nanoforge.router, prefix="/api/v1")
 # WebSocket routes are mounted at the root (no /api/v1 prefix) since the
 # frontend already speaks `/ws/program/{program_id}` (PR #8).
 app.include_router(websocket.router)

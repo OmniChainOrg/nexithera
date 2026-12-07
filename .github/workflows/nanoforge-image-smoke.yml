@@ -1,0 +1,72 @@
+name: nanoforge-image-smoke
+
+on:
+  push:
+    branches: [feat/nanoforge-backend]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build-and-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: genovate
+          POSTGRES_PASSWORD: genovate123
+          POSTGRES_DB: genovate
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U genovate"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Checkout EpistemicOS kernel
+        uses: actions/checkout@v4
+        with:
+          repository: OmniChainOrg/EpistemicOS
+          ref: feat/nanoforge-backend
+          token: ${{ secrets.EPISTEMICOS_READ_TOKEN }}
+          path: epistemicos
+
+      - name: Build image
+        run: |
+          docker build --build-context epistemicos=./epistemicos \
+            -t nexithera-nanoforge:test .
+
+      - name: Run container
+        run: |
+          # Host networking lets the app reach the Postgres service on localhost:5432.
+          docker run -d --name nanoforge --network host nexithera-nanoforge:test
+          for i in $(seq 1 30); do
+            if [ "$(docker inspect -f '{{.State.Running}}' nanoforge 2>/dev/null)" != "true" ]; then
+              echo "Container exited early"; docker logs nanoforge; exit 1
+            fi
+            if curl -s -o /dev/null http://localhost:8000/; then
+              echo "App is listening"; exit 0
+            fi
+            sleep 2
+          done
+          echo "App did not start within 60s"; docker logs nanoforge; exit 1
+
+      - name: Curl endpoint
+        run: |
+          code=$(curl -s -o /tmp/body.json -w "%{http_code}" \
+            -X POST http://localhost:8000/api/v1/nanoforge/simulate \
+            -H "Content-Type: application/json" \
+            -d '{"target_shape": "sphere"}') || true
+          echo "HTTP $code"; cat /tmp/body.json; echo
+          if [ "$code" = "503" ] || [ "$code" = "000" ] || [ -z "$code" ]; then
+            echo "Endpoint not ready (got '$code')"; docker logs nanoforge; exit 1
+          fi
+          [ "$code" = "200" ] || [ "$code" = "400" ] || [ "$code" = "422" ]
+
+      - name: Container logs
+        if: always()
+        run: docker logs nanoforge || true
