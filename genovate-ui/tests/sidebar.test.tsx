@@ -30,4 +30,23 @@ describe('Sidebar', () => {
       '/apps/nanoforge',
     );
   });
+
+  it('lists ChronoThera once, from the registry', () => {
+    render(<Sidebar />);
+
+    expect(screen.getAllByRole('link', { name: 'ChronoThera' })).toHaveLength(1);
+  });
+
+  it('does not link apps that are coming soon', () => {
+    render(<Sidebar />);
+
+    expect(screen.queryByRole('link', { name: 'Forge' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Forge Plus' })).not.toBeInTheDocument();
+  });
+
+  it('brands the sidebar as TherapeuticOS', () => {
+    render(<Sidebar />);
+
+    expect(screen.getByText('TherapeuticOS')).toBeInTheDocument();
+  });
 });

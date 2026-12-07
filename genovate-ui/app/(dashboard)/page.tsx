@@ -37,7 +37,7 @@ export default function OverviewPage() {
         title="Could not load programs"
         description={
           (programs.error as Error).message ??
-          'Confirm the Genovate API is running at NEXT_PUBLIC_API_URL.'
+          'Confirm the TherapeuticOS API is running at NEXT_PUBLIC_API_URL.'
         }
       />
     );

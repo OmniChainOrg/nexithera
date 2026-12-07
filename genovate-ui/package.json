@@ -1,8 +1,8 @@
 {
-  "name": "genovate-ui",
+  "name": "therapeutic-os",
   "version": "0.1.0",
   "private": true,
-  "description": "Genovate visualization dashboard — Next.js 14 frontend for the NexiThera scientific cognition engine.",
+  "description": "TherapeuticOS portal — Next.js frontend for the NexiThera therapeutic engineering apps.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

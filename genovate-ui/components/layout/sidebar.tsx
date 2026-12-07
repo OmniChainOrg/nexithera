@@ -10,6 +10,7 @@ import {
   Home,
   LayoutDashboard,
   Microscope,
+  Hammer,
   Pill,
   Network,
   Settings,
@@ -17,7 +18,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { cn } from '@/lib/utils/cn';
-import { APP_MANIFESTS } from '@/lib/apps/manifest';
+import { activeApps } from '@/lib/apps/registry';
 import { useUIStore } from '@/lib/stores/ui-store';
 import { useProgramStore } from '@/lib/stores/program-store';
 
@@ -38,15 +39,16 @@ const PRIMARY_NAV: NavItem[] = [
   { href: '/target-discovery', label: 'Targets', icon: Sparkles },
   { href: '/gaps', label: 'Gaps', icon: Network },
   { href: '/experiments', label: 'Experiments', icon: Beaker },
-  { href: '/platform/chronothera', label: 'ChronoThera', icon: Pill },
   { href: '/pipeline/bulk', label: 'Bulk Review', icon: ShieldCheck },
   { href: '/settings', label: 'Settings', icon: Settings },
 ];
 
-const APP_NAV: NavItem[] = APP_MANIFESTS.filter((app) => app.status === 'ACTIVE').map((app) => ({
+const LUCIDE_BY_NAME: Record<string, React.ComponentType<{ className?: string }>> = { Hammer, Pill };
+
+const APP_NAV: NavItem[] = activeApps().map((app) => ({
   href: app.route,
   label: app.name,
-  icon: app.icon,
+  icon: app.icon.startsWith('/') ? app.icon : (LUCIDE_BY_NAME[app.icon] ?? Sparkles),
 }));
 
 const PROGRAM_NAV: NavItem[] = [
@@ -76,7 +78,7 @@ export function Sidebar() {
         <div className="flex h-7 w-7 items-center justify-center rounded-md bg-primary text-primary-foreground">
           <Sparkles className="h-4 w-4" />
         </div>
-        {!collapsed && <span className="text-sm font-semibold tracking-tight">Genovate</span>}
+        {!collapsed && <span className="text-sm font-semibold tracking-tight">TherapeuticOS</span>}
       </div>
 
       <nav className="flex flex-1 flex-col gap-1 overflow-y-auto p-2 text-sm">
