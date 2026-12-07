@@ -17,13 +17,15 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { cn } from '@/lib/utils/cn';
+import { APP_MANIFESTS } from '@/lib/apps/manifest';
 import { useUIStore } from '@/lib/stores/ui-store';
 import { useProgramStore } from '@/lib/stores/program-store';
 
 interface NavItem {
   href: string;
   label: string;
-  icon: React.ComponentType<{ className?: string }>;
+  /** Lucide icon component, or a `public/` image path for registry apps. */
+  icon: React.ComponentType<{ className?: string }> | string;
   /** Whether this item requires a selected program. */
   programScoped?: boolean;
 }
@@ -40,6 +42,12 @@ const PRIMARY_NAV: NavItem[] = [
   { href: '/pipeline/bulk', label: 'Bulk Review', icon: ShieldCheck },
   { href: '/settings', label: 'Settings', icon: Settings },
 ];
+
+const APP_NAV: NavItem[] = APP_MANIFESTS.filter((app) => app.status === 'ACTIVE').map((app) => ({
+  href: app.route,
+  label: app.name,
+  icon: app.icon,
+}));
 
 const PROGRAM_NAV: NavItem[] = [
   { href: '/overview', label: 'Overview', icon: LayoutDashboard, programScoped: true },
@@ -73,6 +81,9 @@ export function Sidebar() {
 
       <nav className="flex flex-1 flex-col gap-1 overflow-y-auto p-2 text-sm">
         {PRIMARY_NAV.map((item) => (
+          <NavLink key={item.href} item={item} pathname={pathname} collapsed={collapsed} />
+        ))}
+        {APP_NAV.map((item) => (
           <NavLink key={item.href} item={item} pathname={pathname} collapsed={collapsed} />
         ))}
 
@@ -113,7 +124,6 @@ function NavLink({
   pathname: string;
   collapsed: boolean;
 }) {
-  const Icon = item.icon;
   const active =
     item.href === '/' ? pathname === '/' : pathname === item.href || pathname.startsWith(`${item.href}/`);
 
@@ -128,7 +138,12 @@ function NavLink({
       aria-current={active ? 'page' : undefined}
       title={collapsed ? item.label : undefined}
     >
-      <Icon className="h-4 w-4 shrink-0" />
+      {typeof item.icon === 'string' ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={item.icon} alt="" className="h-4 w-4 shrink-0" />
+      ) : (
+        <item.icon className="h-4 w-4 shrink-0" />
+      )}
       {!collapsed && <span>{item.label}</span>}
     </Link>
   );

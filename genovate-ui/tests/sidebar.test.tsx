@@ -21,4 +21,13 @@ describe('Sidebar', () => {
     const link = screen.getByRole('link', { name: 'Programs' });
     expect(link).toHaveAttribute('href', '/programs');
   });
+
+  it('lists active registry apps such as NanoForge', () => {
+    render(<Sidebar />);
+
+    expect(screen.getByRole('link', { name: 'NanoForge' })).toHaveAttribute(
+      'href',
+      '/apps/nanoforge',
+    );
+  });
 });
