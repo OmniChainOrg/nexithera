@@ -1,0 +1,51 @@
+name: nanoforge-image-smoke
+
+on:
+  push:
+    branches: [feat/nanoforge-backend]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build-and-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Checkout EpistemicOS kernel
+        uses: actions/checkout@v4
+        with:
+          repository: OmniChainOrg/EpistemicOS
+          ref: feat/nanoforge-backend
+          token: ${{ secrets.EPISTEMICOS_READ_TOKEN }}
+          path: epistemicos
+
+      - name: Build image
+        run: |
+          docker build --build-context epistemicos=./epistemicos \
+            -t nexithera-nanoforge:test .
+
+      - name: Run container
+        run: |
+          docker run -d --name nanoforge -p 8000:8000 nexithera-nanoforge:test
+          for i in $(seq 1 30); do
+            if curl -s -o /dev/null http://localhost:8000/; then break; fi
+            sleep 2
+          done
+
+      - name: Smoke test simulate endpoint
+        run: |
+          code=$(curl -s -o /tmp/body.json -w "%{http_code}" \
+            -X POST http://localhost:8000/api/v1/nanoforge/simulate \
+            -H "Content-Type: application/json" \
+            -d '{"target_shape": "sphere"}')
+          echo "HTTP $code"; cat /tmp/body.json; echo
+          if [ "$code" = "503" ] || [ "$code" = "000" ]; then
+            echo "Endpoint not ready (got $code)"; docker logs nanoforge; exit 1
+          fi
+          [ "$code" = "200" ] || [ "$code" = "400" ] || [ "$code" = "422" ]
+
+      - name: Container logs
+        if: always()
+        run: docker logs nanoforge || true
