@@ -12,7 +12,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 
-const WAITLIST_EMAIL = 'info@nexithera.com';
+const WAITLIST_EMAIL = 'contact@nexithera.com';
 
 export function DesktopComingSoonDialog({
   app,

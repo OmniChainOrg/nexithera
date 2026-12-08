@@ -34,7 +34,7 @@ a { text-decoration: none; color: inherit; }
 
 .navbar {
   position: sticky; top: 0; width: 100%;
-  background-color: rgba(15, 23, 42, 0.95);
+  background-color: #0b1021;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
   z-index: 100;
 }
@@ -49,29 +49,41 @@ a { text-decoration: none; color: inherit; }
 .logo-text small { font-size: 1.3rem; font-weight: 500; color: #c4d2f5; margin-top: 0.15rem; letter-spacing: 0.01em; }
 .logo-mark { width: 2.7rem; height: 2.7rem; display: inline-block; }
 .logo-mark-large { width: 11rem; height: auto; max-height: 4.5rem; object-fit: contain; }
+.portal-logo { width: 4.05rem; height: 4.05rem; object-fit: contain; }
 
 .nav-links { list-style: none; display: flex; gap: 1.2rem; flex-wrap: wrap; }
 .nav-links a { color: #c4d2f5; font-size: 1rem; transition: color 0.3s ease; }
 .nav-links a:hover { color: #8b5cf6; }
 
 .hero {
-  background: linear-gradient(135deg, rgba(52, 211, 153, 0.8), rgba(139, 92, 246, 0.8));
-  padding: 5rem 0; text-align: center; color: #0f172a;
+  background: #0b1021;
+  padding: 0; text-align: center; color: #f8fafc;
 }
-.hero h1 { font-size: 2.8rem; margin-bottom: 1rem; font-weight: 700; }
-.hero p { font-size: 1.2rem; margin-bottom: 2rem; max-width: 700px; margin-left: auto; margin-right: auto; }
+.hero-parallax { min-height: 85vh; display: flex; align-items: center; justify-content: center; overflow: hidden; position: relative; perspective: 1200px; }
+.hero-parallax-background { position: absolute; inset: -10%; z-index: 0; pointer-events: none; background-image: linear-gradient(rgba(11, 16, 33, 0.45), rgba(11, 16, 33, 0.85)), url('public/HeroParalax_Background.png'), url('public/NexiThera_ScientificEngineering.png'); background-size: cover; background-position: center; transform: scale(1.08); transform-style: preserve-3d; will-change: transform; }
+.hero-parallax-content { position: relative; z-index: 1; max-width: 900px; padding: 6rem 1.5rem; transform-style: preserve-3d; will-change: transform, opacity; }
+.hero h1 { font-size: 2.8rem; margin-bottom: 1rem; font-weight: 700; line-height: 1.15; }
+.hero h1 span { display: block; }
+.hero-gradient-text { margin-top: 0.25rem; background: linear-gradient(90deg, #2dd4bf, #38bdf8, #818cf8); background-clip: text; -webkit-background-clip: text; color: transparent; }
+.hero p { font-size: 1.2rem; margin: 1.5rem auto 0; max-width: 700px; color: #cbd5e1; }
+.hero .hero-tagline { margin-top: 1.25rem; color: #f8fafc; font-size: 1rem; letter-spacing: 0.02em; }
+.hero-actions { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; margin-top: 2.25rem; }
 
 .btn-primary {
   padding: 0.8rem 2rem; background-color: #8b5cf6; color: #ffffff;
   border-radius: 9999px; font-weight: 500; transition: background-color 0.3s ease;
 }
 .btn-primary:hover { background-color: #7c3aed; }
+.btn-secondary { padding: 0.8rem 2rem; background: rgba(139, 92, 246, 0.15); border: 1px solid #7c3aed; color: #fff; border-radius: 0.5rem; font-weight: 600; backdrop-filter: blur(10px); transition: background-color 0.3s ease; }
+.btn-secondary:hover { background: rgba(139, 92, 246, 0.28); }
 
 .section { padding: 4rem 0; }
 .section h2 { font-size: 2rem; margin-bottom: 1.5rem; color: #34d399; text-align: center; }
 .section p { font-size: 1rem; color: #dbeafe; margin-bottom: 1rem; line-height: 1.6; }
 
 .about { background-color: #14213d; }
+.about .container { display: flex; flex-direction: column; align-items: stretch; }
+.about .btn-primary { align-self: center; margin-top: 0.5rem; }
 .platform, .news, .careers, .contact, .legal { background-color: #1e293b; }
 .programs { background-color: #14213d; }
 
@@ -172,12 +184,15 @@ a { text-decoration: none; color: inherit; }
 .footer-sections h3 { color: #34d399; font-size: 1rem; margin-bottom: 0.35rem; }
 .footer-sections p { color: #94a3b8; font-size: 0.9rem; line-height: 1.5; }
 .section-image { display: block; width: 100%; max-width: 1000px; height: auto; margin: 1.5rem auto 0; border-radius: 1rem; border: 1px solid rgba(167, 139, 250, 0.35); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3); }
-.ecosystem-image { max-height: 620px; object-fit: cover; }
+.ecosystem-image { height: min(620px, 70vh); object-fit: contain; background: #0b1021; padding: 1rem; }
 .portal-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin: 1.5rem 0 2rem; }
+.portal-tabs-five { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .portal-tab { background: #14213d; border: 1px solid rgba(52, 211, 153, 0.35); border-radius: 0.75rem; padding: 1.25rem; }
 .portal-tab h3 { color: #34d399; margin-bottom: 0.55rem; }
 .portal-tab p { font-size: 0.95rem; }
 .portal-tab a { color: #a78bfa; text-decoration: underline; }
+.portal-tab { display: block; transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease; }
+.portal-tab:hover, .portal-tab:focus-visible { transform: translateY(-4px); border-color: #2dd4bf; background: #1a2a4d; }
 
 
 .platform-item-featured {
@@ -296,10 +311,10 @@ a { text-decoration: none; color: inherit; }
 }
 
 @media (max-width: 800px) {
-  .portal-tabs, .footer-sections { grid-template-columns: 1fr 1fr; }
+  .portal-tabs, .portal-tabs-five, .footer-sections { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 560px) {
-  .portal-tabs, .footer-sections { grid-template-columns: 1fr; }
+  .portal-tabs, .portal-tabs-five, .footer-sections { grid-template-columns: 1fr; }
   .logo-mark-large { width: 8rem; }
 }
 
