@@ -74,7 +74,7 @@ describe('Sidebar', () => {
     );
     expect(screen.getByRole('link', { name: 'Join Waitlist' })).toHaveAttribute(
       'href',
-      expect.stringContaining('mailto:info@nexithera.com'),
+      expect.stringContaining('mailto:contact@nexithera.com'),
     );
   });
 });
