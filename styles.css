@@ -48,6 +48,7 @@ a { text-decoration: none; color: inherit; }
 .logo-text { display: flex; flex-direction: column; line-height: 1.1; }
 .logo-text small { font-size: 1.3rem; font-weight: 500; color: #c4d2f5; margin-top: 0.15rem; letter-spacing: 0.01em; }
 .logo-mark { width: 2.7rem; height: 2.7rem; display: inline-block; }
+.logo-mark-large { width: 11rem; height: auto; max-height: 4.5rem; object-fit: contain; }
 
 .nav-links { list-style: none; display: flex; gap: 1.2rem; flex-wrap: wrap; }
 .nav-links a { color: #c4d2f5; font-size: 1rem; transition: color 0.3s ease; }
@@ -167,6 +168,16 @@ a { text-decoration: none; color: inherit; }
 }
 .footer a { color: #8b5cf6; margin: 0 0.5rem; transition: color 0.3s ease; }
 .footer a:hover { color: #a78bfa; }
+.footer-sections { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; margin: 1.5rem 0; text-align: left; }
+.footer-sections h3 { color: #34d399; font-size: 1rem; margin-bottom: 0.35rem; }
+.footer-sections p { color: #94a3b8; font-size: 0.9rem; line-height: 1.5; }
+.section-image { display: block; width: 100%; max-width: 1000px; height: auto; margin: 1.5rem auto 0; border-radius: 1rem; border: 1px solid rgba(167, 139, 250, 0.35); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3); }
+.ecosystem-image { max-height: 620px; object-fit: cover; }
+.portal-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin: 1.5rem 0 2rem; }
+.portal-tab { background: #14213d; border: 1px solid rgba(52, 211, 153, 0.35); border-radius: 0.75rem; padding: 1.25rem; }
+.portal-tab h3 { color: #34d399; margin-bottom: 0.55rem; }
+.portal-tab p { font-size: 0.95rem; }
+.portal-tab a { color: #a78bfa; text-decoration: underline; }
 
 
 .platform-item-featured {
@@ -282,6 +293,14 @@ a { text-decoration: none; color: inherit; }
 .article-dek {
   color: #c4d2f5;
   font-size: 1.12rem;
+}
+
+@media (max-width: 800px) {
+  .portal-tabs, .footer-sections { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 560px) {
+  .portal-tabs, .footer-sections { grid-template-columns: 1fr; }
+  .logo-mark-large { width: 8rem; }
 }
 
 .article-hero-image {
