@@ -60,7 +60,7 @@ a { text-decoration: none; color: inherit; }
   padding: 0; text-align: center; color: #f8fafc;
 }
 .hero-parallax { min-height: 85vh; display: flex; align-items: center; justify-content: center; overflow: hidden; position: relative; perspective: 1200px; }
-.hero-parallax-background { position: absolute; inset: -10%; z-index: 0; pointer-events: none; background-image: linear-gradient(rgba(11, 16, 33, 0.45), rgba(11, 16, 33, 0.85)), url('public/HeroParalax_Background.jpg'), url('public/NexiThera_ScientificEngineering.png'); background-size: cover; background-position: center; transform: scale(1.08); transform-style: preserve-3d; will-change: transform; }
+.hero-parallax-background { position: absolute; inset: -10%; z-index: 0; pointer-events: none; background-image: linear-gradient(rgba(11, 16, 33, 0.45), rgba(11, 16, 33, 0.85)), url('public/HeroParalax_Background.png'), url('public/NexiThera_ScientificEngineering.png'); background-size: cover; background-position: center; transform: scale(1.08); transform-style: preserve-3d; will-change: transform; }
 .hero-parallax-content { position: relative; z-index: 1; max-width: 900px; padding: 6rem 1.5rem; transform-style: preserve-3d; will-change: transform, opacity; }
 .hero h1 { font-size: 2.8rem; margin-bottom: 1rem; font-weight: 700; line-height: 1.15; }
 .hero h1 span { display: block; }
@@ -82,6 +82,8 @@ a { text-decoration: none; color: inherit; }
 .section p { font-size: 1rem; color: #dbeafe; margin-bottom: 1rem; line-height: 1.6; }
 
 .about { background-color: #14213d; }
+.about .container { display: flex; flex-direction: column; align-items: stretch; }
+.about .btn-primary { align-self: center; margin-top: 0.5rem; }
 .platform, .news, .careers, .contact, .legal { background-color: #1e293b; }
 .programs { background-color: #14213d; }
 
@@ -182,7 +184,7 @@ a { text-decoration: none; color: inherit; }
 .footer-sections h3 { color: #34d399; font-size: 1rem; margin-bottom: 0.35rem; }
 .footer-sections p { color: #94a3b8; font-size: 0.9rem; line-height: 1.5; }
 .section-image { display: block; width: 100%; max-width: 1000px; height: auto; margin: 1.5rem auto 0; border-radius: 1rem; border: 1px solid rgba(167, 139, 250, 0.35); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3); }
-.ecosystem-image { max-height: 620px; object-fit: cover; }
+.ecosystem-image { height: min(620px, 70vh); object-fit: contain; background: #0b1021; padding: 1rem; }
 .portal-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin: 1.5rem 0 2rem; }
 .portal-tabs-five { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .portal-tab { background: #14213d; border: 1px solid rgba(52, 211, 153, 0.35); border-radius: 0.75rem; padding: 1.25rem; }
