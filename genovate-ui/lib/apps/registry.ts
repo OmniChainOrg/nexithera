@@ -21,8 +21,12 @@ export interface AppManifest {
   route: string;
   status: AppStatus;
   installable: boolean;
+  /** Where the app can be downloaded when `installable` is true. */
+  download_url: string;
   required_tier: RequiredTier;
 }
+
+const downloadUrl = (id: string) => `https://www.nexithera.com/downloads/${id}`;
 
 export const APP_REGISTRY: AppManifest[] = [
   {
@@ -33,26 +37,18 @@ export const APP_REGISTRY: AppManifest[] = [
     route: '/apps/forge',
     status: 'COMING_SOON',
     installable: false,
+    download_url: downloadUrl('forge'),
     required_tier: 'TIER_A',
   },
   {
     id: 'forge-plus',
     name: 'Forge Plus',
-    description: 'Extended Forge workflows with advanced candidate analytics.',
+    description: 'SynapticaOS-powered epistemic dashboard. Coming soon.',
     icon: 'Hammer',
     route: '/apps/forge-plus',
-    status: 'COMING_SOON',
-    installable: false,
-    required_tier: 'TIER_B',
-  },
-  {
-    id: 'chronothera',
-    name: 'ChronoThera',
-    description: 'Formulation intelligence and PK/PD release optimization.',
-    icon: 'Pill',
-    route: '/platform/chronothera',
     status: 'ACTIVE',
     installable: false,
+    download_url: downloadUrl('forge-plus'),
     required_tier: 'TIER_B',
   },
   {
@@ -63,7 +59,19 @@ export const APP_REGISTRY: AppManifest[] = [
     route: '/apps/nanoforge',
     status: 'ACTIVE',
     installable: true,
+    download_url: downloadUrl('nanoforge'),
     required_tier: 'TIER_C',
+  },
+  {
+    id: 'chronothera',
+    name: 'ChronoThera',
+    description: 'Formulation intelligence and PK/PD release optimization.',
+    icon: 'Pill',
+    route: '/platform/chronothera',
+    status: 'ACTIVE',
+    installable: false,
+    download_url: downloadUrl('chronothera'),
+    required_tier: 'TIER_B',
   },
 ];
 
