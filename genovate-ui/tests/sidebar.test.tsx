@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Sidebar } from '@/components/layout/sidebar';
 import { useProgramStore } from '@/lib/stores/program-store';
@@ -57,7 +57,24 @@ describe('Sidebar', () => {
   it('shows the TherapeuticOS portal label', () => {
     render(<Sidebar />);
 
-    expect(screen.getByText('TherapeuticOS')).toBeInTheDocument();
+    expect(screen.getByText('TherapeuticOS Portal')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Forge home' })).toHaveTextContent('Forge');
+  });
+
+  it('opens the Coming Soon desktop dialog instead of navigating on download', () => {
+    render(<Sidebar />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Download NanoForge desktop client' }));
+
+    expect(screen.getByRole('dialog')).toHaveTextContent('NanoForge Desktop Client');
+    expect(screen.getByRole('dialog')).toHaveTextContent('final compilation and security review');
+    expect(screen.getByRole('link', { name: 'Explore Web Version' })).toHaveAttribute(
+      'href',
+      '/apps/nanoforge',
+    );
+    expect(screen.getByRole('link', { name: 'Join Waitlist' })).toHaveAttribute(
+      'href',
+      expect.stringContaining('mailto:info@nexithera.com'),
+    );
   });
 });
