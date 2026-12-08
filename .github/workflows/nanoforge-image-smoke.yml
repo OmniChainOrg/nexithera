@@ -37,8 +37,7 @@ jobs:
 
       - name: Build image
         run: |
-          docker build --build-context epistemicos=./epistemicos \
-            -t nexithera-nanoforge:test .
+          docker build -t nexithera-nanoforge:test .
 
       - name: Run container
         run: |

@@ -4,11 +4,11 @@ import { Providers } from './providers';
 
 export const metadata: Metadata = {
   title: {
-    default: 'Genovate',
-    template: '%s · Genovate',
+    default: 'TherapeuticOS',
+    template: '%s · TherapeuticOS',
   },
   description:
-    'NexiThera Genovate — visualization dashboard for the scientific cognition engine.',
+    'TherapeuticOS — NexiThera portal for therapeutic engineering apps.',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
