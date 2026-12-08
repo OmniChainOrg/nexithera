@@ -26,6 +26,7 @@ export interface AppManifest {
   required_tier: RequiredTier;
 }
 
+// TODO: Update when dApps are compiled. Placeholder download URLs; no pages exist yet.
 const downloadUrl = (id: string) => `https://www.nexithera.com/downloads/${id}`;
 
 export const APP_REGISTRY: AppManifest[] = [
