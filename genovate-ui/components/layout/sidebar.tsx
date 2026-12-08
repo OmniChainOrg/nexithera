@@ -2,9 +2,11 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useState } from 'react';
 import {
   Activity,
   Beaker,
+  Download,
   FolderOpen,
   GitBranch,
   Home,
@@ -18,7 +20,8 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { cn } from '@/lib/utils/cn';
-import { activeApps } from '@/lib/apps/registry';
+import { activeApps, type AppManifest } from '@/lib/apps/registry';
+import { DesktopComingSoonDialog } from '@/components/layout/desktop-coming-soon-dialog';
 import { useUIStore } from '@/lib/stores/ui-store';
 import { useProgramStore } from '@/lib/stores/program-store';
 
@@ -45,11 +48,11 @@ const PRIMARY_NAV: NavItem[] = [
 
 const LUCIDE_BY_NAME: Record<string, React.ComponentType<{ className?: string }>> = { Hammer, Pill };
 
-const APP_NAV: NavItem[] = activeApps().map((app) => ({
-  href: app.route,
-  label: app.name,
-  icon: app.icon.startsWith('/') ? app.icon : (LUCIDE_BY_NAME[app.icon] ?? Sparkles),
-}));
+const ECOSYSTEM_APPS: AppManifest[] = activeApps().filter((app) => app.id !== 'forge');
+
+function appIcon(app: AppManifest): NavItem['icon'] {
+  return app.icon.startsWith('/') ? app.icon : (LUCIDE_BY_NAME[app.icon] ?? Sparkles);
+}
 
 const PROGRAM_NAV: NavItem[] = [
   { href: '/overview', label: 'Overview', icon: LayoutDashboard, programScoped: true },
@@ -65,6 +68,7 @@ export function Sidebar() {
   const pathname = usePathname();
   const collapsed = useUIStore((s) => s.sidebarCollapsed);
   const currentProgramId = useProgramStore((s) => s.currentProgramId);
+  const [desktopApp, setDesktopApp] = useState<AppManifest | null>(null);
 
   return (
     <aside
@@ -88,27 +92,39 @@ export function Sidebar() {
       <nav className="flex flex-1 flex-col gap-1 overflow-y-auto p-2 text-sm">
         <div
           className={cn(
-            'px-3 pb-1 pt-1 text-[10px] font-medium uppercase tracking-widest text-muted-foreground/70',
+            'px-3 pb-2 pt-1 text-xs font-semibold tracking-tight text-foreground',
             collapsed && 'sr-only',
           )}
         >
-          TherapeuticOS
+          TherapeuticOS Portal
         </div>
+
+        <SectionLabel collapsed={collapsed}>Core App</SectionLabel>
         {PRIMARY_NAV.map((item) => (
           <NavLink key={item.href} item={item} pathname={pathname} collapsed={collapsed} />
         ))}
 
         <div className="my-2 border-t" role="separator" />
-        <div
-          className={cn(
-            'px-3 pb-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground',
-            collapsed && 'sr-only',
-          )}
-        >
-          Apps
-        </div>
-        {APP_NAV.map((item) => (
-          <NavLink key={item.href} item={item} pathname={pathname} collapsed={collapsed} />
+        <SectionLabel collapsed={collapsed}>Ecosystem Apps</SectionLabel>
+        {ECOSYSTEM_APPS.map((app) => (
+          <div key={app.id} className="relative">
+            <NavLink
+              item={{ href: app.route, label: app.name, icon: appIcon(app) }}
+              pathname={pathname}
+              collapsed={collapsed}
+            />
+            {!collapsed && (
+              <button
+                type="button"
+                onClick={() => setDesktopApp(app)}
+                className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                aria-label={`Download ${app.name} desktop client`}
+                title="Desktop client"
+              >
+                <Download className="h-3.5 w-3.5" />
+              </button>
+            )}
+          </div>
         ))}
 
         {currentProgramId && (
@@ -135,7 +151,22 @@ export function Sidebar() {
           </>
         )}
       </nav>
+
+      <DesktopComingSoonDialog app={desktopApp} onOpenChange={(open) => !open && setDesktopApp(null)} />
     </aside>
+  );
+}
+
+function SectionLabel({ collapsed, children }: { collapsed: boolean; children: React.ReactNode }) {
+  return (
+    <div
+      className={cn(
+        'px-3 pb-1 pt-1 text-[10px] font-medium uppercase tracking-widest text-muted-foreground/70',
+        collapsed && 'sr-only',
+      )}
+    >
+      {children}
+    </div>
   );
 }
 
