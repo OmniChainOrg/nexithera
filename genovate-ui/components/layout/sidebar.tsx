@@ -74,17 +74,39 @@ export function Sidebar() {
       )}
       aria-label="Primary"
     >
-      <div className="flex h-14 items-center gap-2 border-b px-4">
+      <Link
+        href="/"
+        className="flex h-14 items-center gap-2 border-b px-4"
+        aria-label="Forge home"
+      >
         <div className="flex h-7 w-7 items-center justify-center rounded-md bg-primary text-primary-foreground">
           <Sparkles className="h-4 w-4" />
         </div>
-        {!collapsed && <span className="text-sm font-semibold tracking-tight">TherapeuticOS</span>}
-      </div>
+        {!collapsed && <span className="text-sm font-semibold tracking-tight">Forge</span>}
+      </Link>
 
       <nav className="flex flex-1 flex-col gap-1 overflow-y-auto p-2 text-sm">
+        <div
+          className={cn(
+            'px-3 pb-1 pt-1 text-[10px] font-medium uppercase tracking-widest text-muted-foreground/70',
+            collapsed && 'sr-only',
+          )}
+        >
+          TherapeuticOS
+        </div>
         {PRIMARY_NAV.map((item) => (
           <NavLink key={item.href} item={item} pathname={pathname} collapsed={collapsed} />
         ))}
+
+        <div className="my-2 border-t" role="separator" />
+        <div
+          className={cn(
+            'px-3 pb-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground',
+            collapsed && 'sr-only',
+          )}
+        >
+          Apps
+        </div>
         {APP_NAV.map((item) => (
           <NavLink key={item.href} item={item} pathname={pathname} collapsed={collapsed} />
         ))}

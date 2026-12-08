@@ -37,16 +37,27 @@ describe('Sidebar', () => {
     expect(screen.getAllByRole('link', { name: 'ChronoThera' })).toHaveLength(1);
   });
 
-  it('does not link apps that are coming soon', () => {
+  it('links the Forge logo to the default dashboard', () => {
     render(<Sidebar />);
 
-    expect(screen.queryByRole('link', { name: 'Forge' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'Forge Plus' })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Forge home' })).toHaveAttribute('href', '/');
   });
 
-  it('brands the sidebar as TherapeuticOS', () => {
+  it('lists Forge Plus, NanoForge, ChronoThera in order under Apps', () => {
+    render(<Sidebar />);
+
+    const appLinks = screen
+      .getAllByRole('link')
+      .map((link) => link.textContent)
+      .filter((text) => ['Forge Plus', 'NanoForge', 'ChronoThera'].includes(text ?? ''));
+    expect(appLinks).toEqual(['Forge Plus', 'NanoForge', 'ChronoThera']);
+    expect(screen.getByRole('link', { name: 'Forge Plus' })).toHaveAttribute('href', '/apps/forge-plus');
+  });
+
+  it('shows the TherapeuticOS portal label', () => {
     render(<Sidebar />);
 
     expect(screen.getByText('TherapeuticOS')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Forge home' })).toHaveTextContent('Forge');
   });
 });
