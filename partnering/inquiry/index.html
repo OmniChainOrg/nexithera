@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Submit a technology integration, scientific collaboration, or strategic partnership inquiry to NexiThera Systems™." />
+  <title>Partnership Inquiry | NexiThera</title>
+  <link rel="icon" type="image/png" href="/public/NexiThera_Favicon_New.png" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body class="article-page">
+  <header class="navbar">
+    <div class="container nav-container">
+      <a class="logo" href="/"><img src="/public/NexiThera_NewLogo.png" alt="NexiThera Systems" class="logo-mark logo-mark-large" /></a>
+      <nav aria-label="Primary navigation"><ul class="nav-links"><li><a href="/">Home</a></li><li><a href="/about">About</a></li><li><a href="/#platform">Ecosystem</a></li><li><a href="/portal">TherapeuticOS Portal</a></li><li><a href="/partnering">Partnerships</a></li><li><a href="/news">News</a></li></ul></nav>
+    </div>
+  </header>
+
+  <main class="article-main">
+    <div class="container">
+      <a href="/partnering" class="back-home">← Back to Partnerships</a>
+      <article class="article-card strategic-article-card inquiry-page-card">
+        <p class="article-eyebrow">NexiThera Systems™ · Partnerships</p>
+        <h1>Let's Build What's Next.</h1>
+        <p class="article-dek">Your innovation. Our infrastructure. Shared opportunities.</p>
+        <p>Tell us how you would like to collaborate. This single inquiry route adapts to your objective and sends your submission securely to the NexiThera partnerships team.</p>
+
+        <form class="partnership-inquiry-form" data-inquiry-form data-form-kind="partnership" action="/api/partnership-inquiries" method="post" novalidate>
+          <label for="objective">Select Your Partnership Objective <span aria-hidden="true">*</span><select id="objective" name="objective" required><option value="technology-integration">Integrate Your Application</option><option value="scientific-collaboration">Explore Scientific Collaboration</option><option value="strategic-partnership">Become a Strategic Partner</option></select></label>
+          <div class="inquiry-form-grid">
+            <label for="first-name">First name <span aria-hidden="true">*</span><input id="first-name" name="firstName" type="text" autocomplete="given-name" required /></label>
+            <label for="last-name">Last name <span aria-hidden="true">*</span><input id="last-name" name="lastName" type="text" autocomplete="family-name" required /></label>
+            <label for="organization">Organisation <span aria-hidden="true">*</span><input id="organization" name="organization" type="text" autocomplete="organization" required /></label>
+            <label for="role">Professional role <span aria-hidden="true">*</span><input id="role" name="role" type="text" autocomplete="organization-title" required /></label>
+          </div>
+          <label for="email">Professional email <span aria-hidden="true">*</span><input id="email" name="email" type="email" autocomplete="email" placeholder="name@organization.com" required /></label>
+          <label for="organization-website">Organisation website<input id="organization-website" name="organizationWebsite" type="url" autocomplete="url" placeholder="https://" /></label>
+
+          <fieldset data-objective-fields="technology-integration">
+            <legend>Technology integration details</legend>
+            <label for="third-party-application">Application or technology name <span aria-hidden="true">*</span><input id="third-party-application" data-detail="Application or technology" data-required="true" type="text" /></label>
+            <label for="integration-stage">Current integration stage <span aria-hidden="true">*</span><select id="integration-stage" data-detail="Integration stage" data-required="true"><option value="">Select a stage</option><option>Concept or prototype</option><option>Validation underway</option><option>Production-ready</option><option>Already deployed</option></select></label>
+            <label for="integration-goals">Integration and implementation objectives <span aria-hidden="true">*</span><textarea id="integration-goals" data-detail="Integration objectives" data-required="true" placeholder="Tell us how you would like to integrate, showcase, or deploy your application."></textarea></label>
+          </fieldset>
+
+          <fieldset data-objective-fields="scientific-collaboration" hidden>
+            <legend>Scientific collaboration details</legend>
+            <label for="research-area">Research area or scientific focus <span aria-hidden="true">*</span><input id="research-area" data-detail="Research area" data-required="true" type="text" /></label>
+            <label for="collaboration-stage">Collaboration stage <span aria-hidden="true">*</span><select id="collaboration-stage" data-detail="Collaboration stage" data-required="true"><option value="">Select a stage</option><option>Early exploration</option><option>Research design</option><option>Validation or co-development</option><option>Translational planning</option></select></label>
+            <label for="collaboration-goals">Collaboration objectives <span aria-hidden="true">*</span><textarea id="collaboration-goals" data-detail="Collaboration objectives" data-required="true" placeholder="Describe the research, validation, or co-development opportunity."></textarea></label>
+          </fieldset>
+
+          <fieldset data-objective-fields="strategic-partnership" hidden>
+            <legend>Strategic partnership details</legend>
+            <label for="partnership-scope">Partnership scope <span aria-hidden="true">*</span><select id="partnership-scope" data-detail="Partnership scope" data-required="true"><option value="">Select a scope</option><option>Institutional alliance</option><option>Industrial collaboration</option><option>Commercial partnership</option><option>Technology or platform alliance</option></select></label>
+            <label for="partnership-geography">Primary geography or market<input id="partnership-geography" data-detail="Geography or market" type="text" /></label>
+            <label for="partnership-goals">Strategic objectives <span aria-hidden="true">*</span><textarea id="partnership-goals" data-detail="Strategic objectives" data-required="true" placeholder="Describe the alliance, capabilities, or outcomes you would like to explore."></textarea></label>
+          </fieldset>
+
+          <label for="message">Additional context <span aria-hidden="true">*</span><textarea id="message" name="message" required placeholder="Share any context that will help us route your inquiry."></textarea></label>
+          <label class="consent-row"><input name="consent" type="checkbox" required /> <span>I agree to the processing of my information in accordance with the <a href="/privacy">Privacy Policy</a>. <span aria-hidden="true">*</span></span></label>
+          <input class="form-trap" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" />
+          <div class="inquiry-form-actions"><button class="partnership-form-submit" data-submit type="submit">Submit Partnership Inquiry</button><p class="partnership-form-note" data-form-status role="status" aria-live="polite"></p></div>
+          <noscript><p class="form-noscript">JavaScript is required to submit this secure online form. Please email <a href="mailto:partnering@nexithera.com">partnering@nexithera.com</a>.</p></noscript>
+        </form>
+      </article>
+    </div>
+  </main>
+  <footer class="footer"><div class="container footer-content"><p>© 2026 NexiThera. All rights reserved.</p><p><a href="/privacy">Privacy Policy</a> · <a href="mailto:partnering@nexithera.com">partnering@nexithera.com</a></p></div></footer>
+  <script src="/partnership-forms.js" defer></script>
+</body>
+</html>
