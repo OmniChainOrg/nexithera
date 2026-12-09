@@ -4,6 +4,7 @@ const path = require('path');
 const catalog = require('./lib/chronothera/catalog');
 const { runChronoTheraSimulation } = require('./lib/chronothera/engine');
 const { listSimulations, saveSimulation, getSimulation, listSimulationsByAsset, updateGuardianReview } = require('./lib/chronothera/storage');
+const { handlePartnershipInquiry } = require('./lib/partnership-inquiries');
 
 const port = process.env.PORT || 3000;
 const root = __dirname;
@@ -30,6 +31,15 @@ async function handleChronoTheraApi(req, res, requestPath) {
 }
 const server = http.createServer((req, res) => {
   const requestPath = decodeURIComponent(req.url.split('?')[0]);
+  if (req.method === 'POST' && requestPath === '/api/partnership-inquiries') {
+    readJson(req).then((body) => handlePartnershipInquiry(req, res, body)).catch((error) => sendJson(res, 400, { error: error.message || 'Invalid inquiry.' }));
+    return;
+  }
+  if (requestPath === '/data/partnership-inquiries.jsonl') {
+    res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end('Not found');
+    return;
+  }
   if (requestPath.startsWith('/api/chronothera/')) { handleChronoTheraApi(req, res, requestPath); return; }
   const candidatePath = path.join(root, requestPath);
   if (!candidatePath.startsWith(root)) { res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' }); res.end('Forbidden'); return; }

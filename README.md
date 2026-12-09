@@ -22,6 +22,10 @@ This repo includes a `render.yaml` Blueprint for a Node.js Web Service on Render
 
 Render runs `npm start`, which launches `server.js`. The server delivers static assets and falls back to `index.html` for route-safe navigation.
 
+### Partnerships inquiry delivery
+
+The Partnerships page uses the server-side `POST /api/partnership-inquiries` endpoint; it does not depend on a visitor's local email client. Valid submissions are stored in a restricted JSONL outbox and can be forwarded to `partnering@nexithera.com` through either a configured Resend API key (`RESEND_API_KEY` and `PARTNERSHIP_FROM_EMAIL`) or a secured webhook (`PARTNERSHIP_INQUIRY_WEBHOOK_URL` and optional `PARTNERSHIP_INQUIRY_WEBHOOK_SECRET`). Configure one delivery provider in the service environment before production launch. The endpoint validates the objective, application, consent, honeypot, email format, and applies a per-IP submission limit.
+
 
 ## Custom domain + SSL troubleshooting (Render)
 If you see `ERR_SSL_VERSION_OR_CIPHER_MISMATCH` for `https://www.nexithera.com`, this is not an app-code issue. It usually means DNS and certificate provisioning are not fully aligned yet.
