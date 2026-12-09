@@ -48,7 +48,7 @@ a { text-decoration: none; color: inherit; }
 .logo-text { display: flex; flex-direction: column; line-height: 1.1; }
 .logo-text small { font-size: 1.3rem; font-weight: 500; color: #c4d2f5; margin-top: 0.15rem; letter-spacing: 0.01em; }
 .logo-mark { width: 2.7rem; height: 2.7rem; display: inline-block; }
-.logo-mark-large { width: 11rem; height: auto; max-height: 4.5rem; object-fit: contain; }
+.logo-mark-large { width: 16.5rem; height: auto; max-height: 6.75rem; object-fit: contain; }
 .portal-logo { width: 4.05rem; height: 4.05rem; object-fit: contain; }
 
 .nav-links { list-style: none; display: flex; gap: 1.2rem; flex-wrap: wrap; }
@@ -315,7 +315,7 @@ a { text-decoration: none; color: inherit; }
 }
 @media (max-width: 560px) {
   .portal-tabs, .portal-tabs-five, .footer-sections { grid-template-columns: 1fr; }
-  .logo-mark-large { width: 8rem; }
+  .logo-mark-large { width: 12rem; }
 }
 
 .article-hero-image {
