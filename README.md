@@ -24,7 +24,7 @@ Render runs `npm start`, which launches `server.js`. The server delivers static 
 
 ### Partnerships inquiry delivery
 
-The Partnerships page uses the server-side `POST /api/partnership-inquiries` endpoint; it does not depend on a visitor's local email client. Valid submissions are stored in a restricted JSONL outbox and can be forwarded to `partnering@nexithera.com` through either a configured Resend API key (`RESEND_API_KEY` and `PARTNERSHIP_FROM_EMAIL`) or a secured webhook (`PARTNERSHIP_INQUIRY_WEBHOOK_URL` and optional `PARTNERSHIP_INQUIRY_WEBHOOK_SECRET`). Configure one delivery provider in the service environment before production launch. The endpoint validates the objective, application, consent, honeypot, email format, and applies a per-IP submission limit.
+The Partnerships page uses the server-side `POST /api/partnership-inquiries` endpoint and persists validated submissions directly to the shared PostgreSQL `partnership_inquiries` table. The deployed dashboard UI is available at `https://nexithera-ui-dashboard.onrender.com/partnerships`; it reads records through the internal authenticated API (`GET /api/v1/dashboard/program/partnerships`) and can update workflow status with `PATCH`. No email provider, webhook, or local filesystem queue is required. Configure `DATABASE_URL` (or the `DB_*` settings) for the website and dashboard services to point at the same PostgreSQL database. The dashboard API retains the existing bearer authentication; when the host does not establish a session token, set `NEXT_PUBLIC_DASHBOARD_AUTH_TOKEN` in Genovate UI to the matching `tenant-id:user@example.com` token.
 
 
 ## Custom domain + SSL troubleshooting (Render)
