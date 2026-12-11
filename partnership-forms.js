@@ -53,7 +53,7 @@
         details,
       };
       try {
-        const response = await fetch(form.action || '/api/partnership-inquiries', {
+        const response = await fetch(form.action || '/api/v1/partnership-inquiries', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
           body: JSON.stringify(payload),
