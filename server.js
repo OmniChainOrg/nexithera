@@ -35,11 +35,6 @@ const server = http.createServer((req, res) => {
     readJson(req).then((body) => handlePartnershipInquiry(req, res, body)).catch((error) => sendJson(res, 400, { error: error.message || 'Invalid inquiry.' }));
     return;
   }
-  if (requestPath === '/data/partnership-inquiries.jsonl') {
-    res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
-    res.end('Not found');
-    return;
-  }
   if (requestPath.startsWith('/api/chronothera/')) { handleChronoTheraApi(req, res, requestPath); return; }
   const candidatePath = path.join(root, requestPath);
   if (!candidatePath.startsWith(root)) { res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' }); res.end('Forbidden'); return; }
