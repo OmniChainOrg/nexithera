@@ -9,6 +9,10 @@ import { usePartnershipInquiries, useUpdatePartnershipInquiryStatus } from '@/li
 import type { PartnershipInquiry, PartnershipInquiryStatus } from '@/lib/api/partnerships';
 import { formatDateTime, titleCase } from '@/lib/utils/formatters';
 
+const PARTNERSHIPS_DASHBOARD_URL =
+  process.env.NEXT_PUBLIC_DASHBOARD_PARTNERSHIPS_URL ??
+  'https://nexithera-ui-dashboard.onrender.com/partnerships';
+
 type SortKey = 'submitted_at' | 'name' | 'organization' | 'status';
 
 const statusClass: Record<PartnershipInquiryStatus, string> = {
@@ -45,9 +49,24 @@ export function PartnershipTable() {
   if (inquiries.isLoading) return <Card><CardContent className="p-6 text-sm text-muted-foreground">Loading partnership inquiries…</CardContent></Card>;
   if (inquiries.isError) {
     const error = inquiries.error as { message?: string; status?: number };
-    const detail = error.status === 401
-      ? 'Dashboard authentication is missing. Set NEXT_PUBLIC_DASHBOARD_AUTH_TOKEN or sign in to the host dashboard, then reload.'
-      : error.message;
+    if (error.status === 401) {
+      return (
+        <Card>
+          <CardContent className="p-6 text-sm text-destructive">
+            Partnership records are available in the deployed dashboard.{' '}
+            <a
+              className="font-medium underline underline-offset-2"
+              href={PARTNERSHIPS_DASHBOARD_URL}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Open Partnerships dashboard
+            </a>
+          </CardContent>
+        </Card>
+      );
+    }
+    const detail = error.message;
     return <Card><CardContent className="p-6 text-sm text-destructive">Could not load partnership inquiries: {detail}</CardContent></Card>;
   }
 
