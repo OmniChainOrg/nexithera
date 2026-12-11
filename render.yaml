@@ -28,7 +28,7 @@ services:
       - key: DATABASE_SSL
         value: "true"
       - key: CORS_ORIGINS
-        value: https://nexithera-ui.onrender.com,https://www.nexithera.com,https://nexithera.com
+        value: https://nexithera-ui.onrender.com,https://nexithera-ui-dashboard.onrender.com,https://www.nexithera.com,https://nexithera.com
       - key: EPISTEMICOS_MOCK_MODE
         value: "true"
 
