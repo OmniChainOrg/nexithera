@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 from .core.database import db
 from .core.config import settings
 from .core.storage import storage
-from .bootstrap import bootstrap_nanoforge
+from .bootstrap import bootstrap_nanoforge, bootstrap_neuroforge
 from .api import (
     programs,
     assets,
@@ -23,6 +23,7 @@ from .api import (
     spend,
     websocket,
     nanoforge,
+    neuroforge,
     partnerships,
 )
 
@@ -32,6 +33,7 @@ async def lifespan(app: FastAPI):
     # Startup
     await db.init()
     bootstrap_nanoforge()
+    bootstrap_neuroforge()
     try:
         await storage.init()
         print("✅ Database and storage initialized")
@@ -75,6 +77,7 @@ app.include_router(chronothera.router, prefix="/api/v1")
 app.include_router(provisioning.router, prefix="/api/v1")
 app.include_router(spend.router, prefix="/api/v1")
 app.include_router(nanoforge.router, prefix="/api/v1")
+app.include_router(neuroforge.router, prefix="/api/v1")
 # Partnerships is a global dashboard resource. The router retains its
 # historical `/dashboard/program/partnerships` API path for compatibility with
 # existing clients while the UI page itself lives at `/partnerships`.
