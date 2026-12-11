@@ -7,6 +7,7 @@
 
 export const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8000/api/v1';
+export const GENOVATE_API_FALLBACK_URL = process.env.NEXT_PUBLIC_GENOVATE_API_URL;
 
 export class ApiError extends Error {
   public readonly status: number;
@@ -29,17 +30,17 @@ export interface RequestOptions extends Omit<RequestInit, 'body'> {
   signal?: AbortSignal;
 }
 
-function buildUrl(path: string, query?: RequestOptions['query']): string {
+function buildUrl(path: string, query?: RequestOptions['query'], baseUrl = API_BASE_URL): string {
   // Resource modules may use the fully registered FastAPI path. Avoid
   // duplicating /api/v1 when NEXT_PUBLIC_API_URL already includes that prefix.
   const normalizedPath =
-    path.startsWith('/api/v1/') && API_BASE_URL.replace(/\/$/, '').endsWith('/api/v1')
+    path.startsWith('/api/v1/') && baseUrl.replace(/\/$/, '').endsWith('/api/v1')
       ? path.slice('/api/v1'.length)
       : path;
   const url = new URL(
     normalizedPath.startsWith('http')
       ? normalizedPath
-      : `${API_BASE_URL.replace(/\/$/, '')}/${normalizedPath.replace(/^\//, '')}`,
+      : `${baseUrl.replace(/\/$/, '')}/${normalizedPath.replace(/^\//, '')}`,
   );
   if (query) {
     for (const [key, value] of Object.entries(query)) {
@@ -79,7 +80,20 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
     init.body = JSON.stringify(json);
   }
 
-  const response = await fetch(buildUrl(path, query), init);
+  let response = await fetch(buildUrl(path, query), init);
+
+  // If a deployment accidentally points the UI at its own origin, the UI
+  // returns a 404 for FastAPI routes. Retry only the dashboard API against the
+  // dedicated Genovate service; all other errors remain untouched.
+  const isPartnershipsRoute = path.startsWith('/api/v1/dashboard/program/partnerships');
+  if (
+    response.status === 404 &&
+    isPartnershipsRoute &&
+    GENOVATE_API_FALLBACK_URL &&
+    API_BASE_URL.replace(/\/$/, '') !== GENOVATE_API_FALLBACK_URL.replace(/\/$/, '')
+  ) {
+    response = await fetch(buildUrl(path, query, GENOVATE_API_FALLBACK_URL), init);
+  }
 
   if (!response.ok) {
     let body: unknown = null;
