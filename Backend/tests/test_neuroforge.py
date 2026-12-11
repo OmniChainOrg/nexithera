@@ -1,3 +1,7 @@
+import os
+import sys
+
+import pytest
 from fastapi.testclient import TestClient
 
 from app.api import neuroforge
@@ -151,9 +155,9 @@ def test_sync_unknown_patient_returns_404():
 
 
 def test_sync_reports_chain_failure_as_bad_gateway():
-    from app.services.samd_anchor import SamdAnchorError
+    from app.kernel_adapter import ChainAnchorError
 
-    client = _client_with(_FakeRunner(sync_error=SamdAnchorError("OmniChain RPC unreachable")))
+    client = _client_with(_FakeRunner(sync_error=ChainAnchorError("OmniChain RPC unreachable")))
 
     resp = client.post("/api/v1/neuroforge/sync/patient-001")
 
@@ -161,7 +165,19 @@ def test_sync_reports_chain_failure_as_bad_gateway():
     assert "unreachable" in resp.json()["detail"]
 
 
-def test_mock_runner_anchors_hash_of_patient_id_and_trajectory(monkeypatch):
+def _kernel_importable() -> bool:
+    kernel_path = os.getenv("EPISTEMICOS_KERNEL_PATH", "").strip()
+    if kernel_path and kernel_path not in sys.path:
+        sys.path.insert(0, kernel_path)
+    try:
+        import kernel.neuroforge  # noqa: F401
+    except ImportError:
+        return False
+    return True
+
+
+@pytest.mark.skipif(not _kernel_importable(), reason="EPISTEMICOS_KERNEL_PATH not set to an EpistemicOS checkout")
+def test_mock_runner_delegates_anchor_to_kernel_orchestrator(monkeypatch):
     import asyncio
     import hashlib
     from unittest import mock
@@ -170,11 +186,13 @@ def test_mock_runner_anchors_hash_of_patient_id_and_trajectory(monkeypatch):
 
     monkeypatch.setenv("OMNICHAIN_SAMD_SENDER", "omnichain:user:alice")
     monkeypatch.setenv("OMNICHAIN_SAMD_SIGNING_KEY", "01" * 32)
+    monkeypatch.setenv("OMNICHAIN_GUARDIAN_ID", "guardian-1")
+    monkeypatch.setenv("OMNICHAIN_GUARDIAN_SIGNING_KEY", "09" * 32)
     monkeypatch.setenv("OMNICHAIN_RPC_URL", "http://omnichain.test")
     runner = MockNeuroRunner(MockNeuroKernel())
     asyncio.run(runner.ingest_scan("patient-001", {}, "zone_alzheimers_baseline"))
 
-    with mock.patch("app.services.samd_anchor.requests.post", return_value=mock.Mock(status_code=202)) as post:
+    with mock.patch("kernel.neuroforge.requests.post", return_value=mock.Mock(status_code=202)) as post:
         result = asyncio.run(runner.sync_to_chain("patient-001"))
 
     body = post.call_args.kwargs["json"]
@@ -183,3 +201,24 @@ def test_mock_runner_anchors_hash_of_patient_id_and_trajectory(monkeypatch):
     assert record["patient_hash"] == hashlib.sha256(b"patient-001").hexdigest()
     assert result["twin_state_hash"] == record["twin_state_hash"]
     assert "patient-001" not in str(body)
+
+
+def test_mock_runner_reports_missing_kernel_as_chain_error(monkeypatch):
+    import asyncio
+    import builtins
+
+    from app.kernel_adapter import ChainAnchorError, MockNeuroKernel, MockNeuroRunner
+
+    real_import = builtins.__import__
+
+    def blocked(name, *args, **kwargs):
+        if name == "kernel.neuroforge":
+            raise ImportError("blocked for test")
+        return real_import(name, *args, **kwargs)
+
+    monkeypatch.setattr(builtins, "__import__", blocked)
+    runner = MockNeuroRunner(MockNeuroKernel())
+    asyncio.run(runner.ingest_scan("patient-001", {}, "zone_alzheimers_baseline"))
+
+    with pytest.raises(ChainAnchorError, match="kernel not importable"):
+        asyncio.run(runner.sync_to_chain("patient-001"))

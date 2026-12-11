@@ -43,14 +43,14 @@ describe('Sidebar', () => {
     expect(screen.getByRole('link', { name: 'Forge home' })).toHaveAttribute('href', '/');
   });
 
-  it('lists Forge Plus, NanoForge, ChronoThera in order under Apps', () => {
+  it('lists Forge Plus, NeuroForge, NanoForge, ChronoThera in order under Apps', () => {
     render(<Sidebar />);
 
     const appLinks = screen
       .getAllByRole('link')
       .map((link) => link.textContent)
-      .filter((text) => ['Forge Plus', 'NanoForge', 'ChronoThera'].includes(text ?? ''));
-    expect(appLinks).toEqual(['Forge Plus', 'NanoForge', 'ChronoThera']);
+      .filter((text) => ['Forge Plus', 'NeuroForge', 'NanoForge', 'ChronoThera'].includes(text ?? ''));
+    expect(appLinks).toEqual(['Forge Plus', 'NeuroForge', 'NanoForge', 'ChronoThera']);
     expect(screen.getByRole('link', { name: 'Forge Plus' })).toHaveAttribute('href', '/apps/forge-plus');
   });
 

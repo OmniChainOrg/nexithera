@@ -12,6 +12,9 @@ import type { NanobotIntervention, NeuroTrajectory } from '@/lib/types/neuroforg
 
 export function describeNeuroError(err: unknown): string {
   if (err instanceof ApiError) {
+    if (err.status === 0) {
+      return `Could not reach the NeuroForge backend at ${API_BASE_URL}.`;
+    }
     if (err.status === 503) {
       return 'NeuroForge is unavailable (503): the simulation kernel is not connected to the backend.';
     }

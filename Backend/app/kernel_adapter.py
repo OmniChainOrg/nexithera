@@ -7,13 +7,12 @@ kernel/neuroforge.py, so the API can be exercised end-to-end. Remove once the
 real kernel exposes those components.
 """
 
+import os
+import sys
 from dataclasses import dataclass, field
 from typing import Any, Mapping
 
-from app.services.samd_anchor import anchor_trajectory
-
 DEFAULT_NODES = 1000
-SYNC_HORIZON_YEARS = 10
 DEFAULT_INITIAL_COHERENCE = 0.95
 PROTEIN_TARGET = {
     "target_protein": "alpha-synuclein",
@@ -29,6 +28,24 @@ class MockZoneManager:
             "zone_type": "Zone_Neuro",
             "rules": {"min_nodes": 1, "coherence_range": [0.0, 1.0]},
         }
+
+
+class ChainAnchorError(RuntimeError):
+    """The SaMD anchor was not recorded on OmniChain. Never reported as success."""
+
+
+def _load_kernel_orchestrator():
+    """Imports the EpistemicOS orchestrator; anchoring logic lives only in the kernel."""
+    kernel_path = os.getenv("EPISTEMICOS_KERNEL_PATH", "").strip()
+    if kernel_path and kernel_path not in sys.path:
+        sys.path.insert(0, kernel_path)
+    try:
+        from kernel.neuroforge import NeuroForgeOrchestrator, SamdAnchorError
+    except ImportError as exc:
+        raise ChainAnchorError(
+            "EpistemicOS kernel not importable; set EPISTEMICOS_KERNEL_PATH to a checkout"
+        ) from exc
+    return NeuroForgeOrchestrator, SamdAnchorError
 
 
 @dataclass
@@ -112,8 +129,11 @@ class MockNeuroRunner:
         }
 
     async def sync_to_chain(self, patient_id: str) -> dict[str, Any]:
-        trajectory = await self.simulate_decline(patient_id, SYNC_HORIZON_YEARS)
-        return await anchor_trajectory(patient_id, trajectory)
+        orchestrator_cls, anchor_error = _load_kernel_orchestrator()
+        try:
+            return await orchestrator_cls(kernel=self.kernel).sync_to_chain(patient_id)
+        except anchor_error as exc:
+            raise ChainAnchorError(str(exc)) from exc
 
     async def plan_intervention(self, patient_id: str) -> dict[str, Any]:
         self._get_twin(patient_id)
