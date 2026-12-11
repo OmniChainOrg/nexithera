@@ -6,6 +6,29 @@ services:
     buildCommand: npm install --omit=dev
     startCommand: node server.js
     autoDeploy: true
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_SSL
+        value: "true"
+
+  # The dashboard UI and Genovate API are separate services. The UI must not
+  # point NEXT_PUBLIC_API_URL at its own origin, otherwise /api/v1 routes 404.
+  - type: web
+    name: genovate-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    plan: free
+    healthCheckPath: /api/v1/health
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_SSL
+        value: "true"
+      - key: EPISTEMICOS_MOCK_MODE
+        value: "true"
 
   - type: web
     name: genovate-ui
@@ -15,3 +38,6 @@ services:
     buildCommand: npm install && npm run build
     startCommand: npm run start
     autoDeploy: true
+    envVars:
+      - key: NEXT_PUBLIC_API_URL
+        value: https://genovate-api.onrender.com/api/v1
