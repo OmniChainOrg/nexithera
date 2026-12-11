@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 from .core.database import db
 from .core.config import settings
 from .core.storage import storage
-from .bootstrap import bootstrap_nanoforge
+from .bootstrap import bootstrap_nanoforge, bootstrap_neuroforge
 from .api import (
     programs,
     assets,
@@ -23,7 +23,7 @@ from .api import (
     spend,
     websocket,
     nanoforge,
-    partnerships,
+    neuroforge,
 )
 
 @asynccontextmanager
@@ -32,6 +32,7 @@ async def lifespan(app: FastAPI):
     # Startup
     await db.init()
     bootstrap_nanoforge()
+    bootstrap_neuroforge()
     try:
         await storage.init()
         print("✅ Database and storage initialized")
