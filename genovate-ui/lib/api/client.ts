@@ -80,7 +80,13 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
     init.body = JSON.stringify(json);
   }
 
-  let response = await fetch(buildUrl(path, query), init);
+  let response: Response;
+  try {
+    response = await fetch(buildUrl(path, query), init);
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : 'network request failed';
+    throw new ApiError(`Unable to reach Genovate API at ${API_BASE_URL}: ${detail}`, 0, null);
+  }
 
   // If a deployment accidentally points the UI at its own origin, the UI
   // returns a 404 for FastAPI routes. Retry only the dashboard API against the
@@ -92,7 +98,12 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
     GENOVATE_API_FALLBACK_URL &&
     API_BASE_URL.replace(/\/$/, '') !== GENOVATE_API_FALLBACK_URL.replace(/\/$/, '')
   ) {
-    response = await fetch(buildUrl(path, query, GENOVATE_API_FALLBACK_URL), init);
+    try {
+      response = await fetch(buildUrl(path, query, GENOVATE_API_FALLBACK_URL), init);
+    } catch (error) {
+      const detail = error instanceof Error ? error.message : 'network request failed';
+      throw new ApiError(`Unable to reach Genovate API at ${GENOVATE_API_FALLBACK_URL}: ${detail}`, 0, null);
+    }
   }
 
   if (!response.ok) {
