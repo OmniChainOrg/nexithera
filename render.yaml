@@ -41,3 +41,5 @@ services:
     envVars:
       - key: NEXT_PUBLIC_API_URL
         value: https://genovate-api.onrender.com/api/v1
+      - key: NEXT_PUBLIC_GENOVATE_API_URL
+        value: https://genovate-api.onrender.com/api/v1
