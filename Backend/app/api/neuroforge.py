@@ -10,6 +10,8 @@ from typing import Any, Mapping, Protocol
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
+from app.services.samd_anchor import SamdAnchorError
+
 router = APIRouter(prefix="/neuroforge", tags=["neuroforge"])
 
 
@@ -19,6 +21,8 @@ class NeuroForgeRunner(Protocol):
     async def simulate_decline(self, patient_id: str, years: int) -> dict[str, Any]: ...
 
     async def plan_intervention(self, patient_id: str) -> dict[str, Any]: ...
+
+    async def sync_to_chain(self, patient_id: str) -> dict[str, Any]: ...
 
 
 class ScanRequest(BaseModel):
@@ -50,6 +54,14 @@ class TrajectoryResponse(BaseModel):
     swarm_coherence: list[float]
     risk_breakdown: CognitiveRiskResponse
     resilience_index: float = Field(ge=0.0, le=1.0)
+
+
+class SyncResponse(BaseModel):
+    status: str
+    tx_id: str
+    record_id: str
+    patient_hash: str
+    twin_state_hash: str
 
 
 class InterventionResponse(BaseModel):
@@ -103,3 +115,17 @@ async def get_intervention(
     except LookupError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
     return InterventionResponse(**result)
+
+
+@router.post("/sync/{patient_id}", response_model=SyncResponse)
+async def sync_to_chain(
+    patient_id: str,
+    runner: NeuroForgeRunner = Depends(get_neuroforge_runner),
+) -> SyncResponse:
+    try:
+        result = await runner.sync_to_chain(patient_id)
+    except LookupError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except SamdAnchorError as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
+    return SyncResponse(**result)

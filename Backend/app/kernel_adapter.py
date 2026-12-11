@@ -10,7 +10,10 @@ real kernel exposes those components.
 from dataclasses import dataclass, field
 from typing import Any, Mapping
 
+from app.services.samd_anchor import anchor_trajectory
+
 DEFAULT_NODES = 1000
+SYNC_HORIZON_YEARS = 10
 DEFAULT_INITIAL_COHERENCE = 0.95
 PROTEIN_TARGET = {
     "target_protein": "alpha-synuclein",
@@ -107,6 +110,10 @@ class MockNeuroRunner:
             },
             "resilience_index": sum(coherence) / len(coherence),
         }
+
+    async def sync_to_chain(self, patient_id: str) -> dict[str, Any]:
+        trajectory = await self.simulate_decline(patient_id, SYNC_HORIZON_YEARS)
+        return await anchor_trajectory(patient_id, trajectory)
 
     async def plan_intervention(self, patient_id: str) -> dict[str, Any]:
         self._get_twin(patient_id)
