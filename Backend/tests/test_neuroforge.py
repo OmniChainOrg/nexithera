@@ -5,8 +5,9 @@ from app.main import app
 
 
 class _FakeRunner:
-    def __init__(self, trajectory=None):
+    def __init__(self, trajectory=None, sync_error=None):
         self.trajectory = trajectory
+        self.sync_error = sync_error
         self.calls = []
 
     async def ingest_scan(self, patient_id, mri_data, zone_id):
@@ -22,6 +23,20 @@ class _FakeRunner:
     async def plan_intervention(self, patient_id):
         self.calls.append(("intervention", patient_id))
         return {"target_protein": "alpha-synuclein", "expected_benefit_years": 6.4, "protocol_id": "NE-017"}
+
+    async def sync_to_chain(self, patient_id):
+        self.calls.append(("sync", patient_id))
+        if patient_id == "missing":
+            raise LookupError("No NeuroForge twin for patient 'missing'")
+        if self.sync_error:
+            raise self.sync_error
+        return {
+            "status": "submitted",
+            "tx_id": "tx-1",
+            "record_id": "samd-1",
+            "patient_hash": "a" * 64,
+            "twin_state_hash": "b" * 64,
+        }
 
 
 def _trajectory(years):
@@ -117,3 +132,54 @@ def test_mock_runner_end_to_end_clamps_coherence_at_zero():
 
     assert len(trajectory["swarm_coherence"]) == 30
     assert min(trajectory["swarm_coherence"]) == 0.0
+
+
+def test_sync_returns_anchor_receipt_without_raw_patient_id():
+    client = _client_with(_FakeRunner())
+
+    resp = client.post("/api/v1/neuroforge/sync/patient-001")
+
+    assert resp.status_code == 200
+    assert resp.json()["twin_state_hash"] == "b" * 64
+    assert "patient-001" not in resp.text
+
+
+def test_sync_unknown_patient_returns_404():
+    client = _client_with(_FakeRunner())
+
+    assert client.post("/api/v1/neuroforge/sync/missing").status_code == 404
+
+
+def test_sync_reports_chain_failure_as_bad_gateway():
+    from app.services.samd_anchor import SamdAnchorError
+
+    client = _client_with(_FakeRunner(sync_error=SamdAnchorError("OmniChain RPC unreachable")))
+
+    resp = client.post("/api/v1/neuroforge/sync/patient-001")
+
+    assert resp.status_code == 502
+    assert "unreachable" in resp.json()["detail"]
+
+
+def test_mock_runner_anchors_hash_of_patient_id_and_trajectory(monkeypatch):
+    import asyncio
+    import hashlib
+    from unittest import mock
+
+    from app.kernel_adapter import MockNeuroKernel, MockNeuroRunner
+
+    monkeypatch.setenv("OMNICHAIN_SAMD_SENDER", "omnichain:user:alice")
+    monkeypatch.setenv("OMNICHAIN_SAMD_SIGNING_KEY", "01" * 32)
+    monkeypatch.setenv("OMNICHAIN_RPC_URL", "http://omnichain.test")
+    runner = MockNeuroRunner(MockNeuroKernel())
+    asyncio.run(runner.ingest_scan("patient-001", {}, "zone_alzheimers_baseline"))
+
+    with mock.patch("app.services.samd_anchor.requests.post", return_value=mock.Mock(status_code=202)) as post:
+        result = asyncio.run(runner.sync_to_chain("patient-001"))
+
+    body = post.call_args.kwargs["json"]
+    record = body["action"]["SaMDAnchor"]["record"]
+    assert post.call_args.args[0] == "http://omnichain.test/api/v1/samd/mint"
+    assert record["patient_hash"] == hashlib.sha256(b"patient-001").hexdigest()
+    assert result["twin_state_hash"] == record["twin_state_hash"]
+    assert "patient-001" not in str(body)
