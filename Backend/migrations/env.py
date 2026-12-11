@@ -28,10 +28,12 @@ if config.config_file_name is not None:
 try:  # Optional: pull the URL from app settings (env vars) when available.
     from app.core.config import settings  # type: ignore
 
-    db_url = (
+    db_url = settings.DATABASE_URL or (
         f"postgresql+psycopg2://{settings.DB_USER}:{settings.DB_PASSWORD}"
         f"@{settings.DB_HOST}:{settings.DB_PORT}/{settings.DB_NAME}"
     )
+    # Alembic uses SQLAlchemy's PostgreSQL driver notation.
+    db_url = db_url.replace("postgres://", "postgresql+psycopg2://", 1).replace("postgresql://", "postgresql+psycopg2://", 1)
     config.set_main_option("sqlalchemy.url", db_url)
 except Exception:  # noqa: BLE001 - fall back to alembic.ini value
     pass

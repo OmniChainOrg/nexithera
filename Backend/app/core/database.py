@@ -12,17 +12,26 @@ class Database:
     @classmethod
     async def init(cls):
         """Create connection pool."""
-        cls._pool = await asyncpg.create_pool(
-            host=settings.DB_HOST,
-            port=settings.DB_PORT,
-            user=settings.DB_USER,
-            password=settings.DB_PASSWORD,
-            database=settings.DB_NAME,
-            min_size=1,
-            max_size=10,
-            command_timeout=60,
-            init=cls._init_connection,
-        )
+        pool_options = {
+            "min_size": 1,
+            "max_size": 10,
+            "command_timeout": 60,
+            "init": cls._init_connection,
+        }
+        if settings.DATABASE_URL:
+            # This is the same production URL used by the public Node service.
+            pool_options["dsn"] = settings.DATABASE_URL
+            if settings.DATABASE_SSL:
+                pool_options["ssl"] = "require"
+        else:
+            pool_options.update(
+                host=settings.DB_HOST,
+                port=settings.DB_PORT,
+                user=settings.DB_USER,
+                password=settings.DB_PASSWORD,
+                database=settings.DB_NAME,
+            )
+        cls._pool = await asyncpg.create_pool(**pool_options)
         
         # Initialize schema
         await cls._init_schema()

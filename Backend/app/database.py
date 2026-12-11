@@ -15,6 +15,7 @@ from app.core.config import settings
 # Create SQLAlchemy engine for CogPM tables
 # Uses same database as main app but accesses via ORM
 engine = create_engine(
+    settings.DATABASE_URL or
     f"postgresql://{settings.DB_USER}:{settings.DB_PASSWORD}@{settings.DB_HOST}:{settings.DB_PORT}/{settings.DB_NAME}",
     pool_pre_ping=True,  # Test connection before using
     pool_size=10,
