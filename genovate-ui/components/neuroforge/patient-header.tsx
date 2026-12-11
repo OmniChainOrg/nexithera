@@ -9,6 +9,8 @@ interface PatientHeaderProps {
   onRun: () => void;
   loading: boolean;
   resilienceIndex: number | null;
+  onSync: () => void;
+  syncing: boolean;
 }
 
 export function PatientHeader({
@@ -18,6 +20,8 @@ export function PatientHeader({
   onRun,
   loading,
   resilienceIndex,
+  onSync,
+  syncing,
 }: PatientHeaderProps) {
   return (
     <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
@@ -48,6 +52,14 @@ export function PatientHeader({
               className="w-full rounded-md bg-primary py-2 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
             >
               {loading ? 'Simulating swarm decline…' : 'Run Neural Forecast'}
+            </button>
+            <button
+              type="button"
+              onClick={onSync}
+              disabled={syncing}
+              className="w-full rounded-md border py-2 text-sm font-semibold transition-colors hover:bg-accent disabled:opacity-50"
+            >
+              {syncing ? 'Anchoring on OmniChain…' : 'Sync to OmniChain Ledger'}
             </button>
           </CardContent>
         </Card>

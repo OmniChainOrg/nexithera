@@ -1,6 +1,9 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import toast from 'react-hot-toast';
 import NeuroForgePage from '@/app/(dashboard)/apps/neuroforge/page';
+
+vi.mock('react-hot-toast', () => ({ default: { success: vi.fn(), error: vi.fn() } }));
 
 // jsdom has no layout or ResizeObserver. Report a fixed 800px width so the chart can render.
 class FixedWidthResizeObserver {
@@ -46,6 +49,15 @@ function mockBackend() {
     }
     if (url.includes('/neuroforge/intervention/')) return jsonResponse(INTERVENTION);
     if (url.endsWith('/neuroforge/ingest')) return jsonResponse({ status: 'ingested', twin_id: 'patient-0937', nodes: 1000 });
+    if (url.includes('/neuroforge/sync/')) {
+      return jsonResponse({
+        status: 'submitted',
+        tx_id: 'tx-1',
+        record_id: 'samd-1',
+        patient_hash: 'a'.repeat(64),
+        twin_state_hash: 'b'.repeat(64),
+      });
+    }
     throw new Error(`unexpected url ${url}`);
   });
   vi.stubGlobal('fetch', fetchMock);
@@ -54,6 +66,7 @@ function mockBackend() {
 
 describe('NeuroForge dashboard', () => {
   beforeEach(() => {
+    vi.clearAllMocks();
     vi.unstubAllGlobals();
     vi.stubGlobal('ResizeObserver', FixedWidthResizeObserver);
   });
@@ -127,5 +140,39 @@ describe('NeuroForge dashboard', () => {
     expect(await screen.findByText(/NeuroForge is unavailable \(503\)/)).toBeInTheDocument();
     expect(screen.queryByText('alpha-synuclein')).not.toBeInTheDocument();
     expect(document.querySelector('.recharts-line-curve')).toBeNull();
+  });
+
+  it('anchors the twin on OmniChain and confirms with a success toast', async () => {
+    const fetchMock = mockBackend();
+    render(<NeuroForgePage />);
+    await screen.findByText('alpha-synuclein');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Sync to OmniChain Ledger' }));
+
+    await waitFor(() =>
+      expect(toast.success).toHaveBeenCalledWith('Twin State cryptographically anchored to OmniChain.'),
+    );
+    const syncCall = fetchMock.mock.calls.find(([url]) => String(url).includes('/neuroforge/sync/'));
+    expect(String(syncCall?.[0])).toMatch(/\/neuroforge\/sync\/patient-0937$/);
+    expect(syncCall?.[1]?.method).toBe('POST');
+  });
+
+  it('reports an OmniChain failure as an error toast, not a success', async () => {
+    vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
+      if (url.includes('/neuroforge/sync/')) return jsonResponse({ detail: 'unreachable' }, 502);
+      if (url.endsWith('/neuroforge/simulate')) {
+        return jsonResponse(trajectoryFor(JSON.parse(String(init?.body)).years));
+      }
+      return jsonResponse(INTERVENTION);
+    }));
+    render(<NeuroForgePage />);
+    await screen.findByText('alpha-synuclein');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Sync to OmniChain Ledger' }));
+
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith(expect.stringContaining('OmniChain anchoring failed')),
+    );
+    expect(toast.success).not.toHaveBeenCalled();
   });
 });

@@ -1,13 +1,14 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
 import { CognitiveRiskPanel } from '@/components/neuroforge/cognitive-risk-panel';
 import { InterventionPanel } from '@/components/neuroforge/intervention-panel';
 import { NeuralAgingTimeline } from '@/components/neuroforge/neural-aging-timeline';
 import { PatientHeader } from '@/components/neuroforge/patient-header';
 import { Card, CardContent } from '@/components/ui/card';
 import { useDebouncedValue } from '@/lib/hooks/use-debounced-value';
-import { useNeuroForge } from '@/lib/hooks/use-neuroforge';
+import { describeNeuroError, useNeuroForge } from '@/lib/hooks/use-neuroforge';
 
 const PATIENT_ID = 'patient-0937';
 const SLIDER_DEBOUNCE_MS = 400;
@@ -15,11 +16,20 @@ const SLIDER_DEBOUNCE_MS = 400;
 export default function NeuroForgePage() {
   const [years, setYears] = useState(10);
   const debouncedYears = useDebouncedValue(years, SLIDER_DEBOUNCE_MS);
-  const { simulate, loading, trajectory, intervention, error } = useNeuroForge(PATIENT_ID);
+  const { simulate, syncToChain, syncing, loading, trajectory, intervention, error } = useNeuroForge(PATIENT_ID);
 
   useEffect(() => {
     void simulate(debouncedYears);
   }, [debouncedYears, simulate]);
+
+  const handleSync = async () => {
+    try {
+      await syncToChain();
+      toast.success('Twin State cryptographically anchored to OmniChain.');
+    } catch (err) {
+      toast.error(describeNeuroError(err));
+    }
+  };
 
   return (
     <div className="mx-auto max-w-7xl space-y-6">
@@ -30,6 +40,8 @@ export default function NeuroForgePage() {
         onRun={() => void simulate(years)}
         loading={loading}
         resilienceIndex={trajectory?.resilience_index ?? null}
+        onSync={() => void handleSync()}
+        syncing={syncing}
       />
 
       {error && (

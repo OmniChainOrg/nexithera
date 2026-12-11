@@ -1,6 +1,7 @@
 import { api } from './client';
 import type {
   NanobotIntervention,
+  NeuroChainSyncResponse,
   NeuroScanIngestResponse,
   NeuroTrajectory,
 } from '@/lib/types/neuroforge';
@@ -18,4 +19,8 @@ export function simulateNeuroDecline(patientId: string, years: number) {
 
 export function getNeuroIntervention(patientId: string) {
   return api.get<NanobotIntervention>(`/neuroforge/intervention/${encodeURIComponent(patientId)}`);
+}
+
+export function syncNeuroTwinToChain(patientId: string) {
+  return api.post<NeuroChainSyncResponse>(`/neuroforge/sync/${encodeURIComponent(patientId)}`);
 }
