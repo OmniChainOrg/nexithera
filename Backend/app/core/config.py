@@ -14,7 +14,7 @@ class Settings:
         origin.strip()
         for origin in os.getenv(
             "CORS_ORIGINS",
-            "http://localhost:3000,http://localhost:3001,https://nexithera-ui.onrender.com",
+            "http://localhost:3000,http://localhost:3001,https://nexithera-ui.onrender.com,https://nexithera-ui-dashboard.onrender.com,https://www.nexithera.com,https://nexithera.com",
         ).split(",")
         if origin.strip()
     ]
