@@ -10,6 +10,14 @@ class Settings:
     # production so every service targets the same database.
     DATABASE_URL: str = os.getenv("DATABASE_URL", "")
     DATABASE_SSL: bool = os.getenv("DATABASE_SSL", "false").lower() == "true"
+    CORS_ORIGINS: list[str] = [
+        origin.strip()
+        for origin in os.getenv(
+            "CORS_ORIGINS",
+            "http://localhost:3000,http://localhost:3001,https://nexithera-ui.onrender.com",
+        ).split(",")
+        if origin.strip()
+    ]
     DB_HOST: str = os.getenv("DB_HOST", "localhost")
     DB_PORT: str = os.getenv("DB_PORT", "5432")
     DB_USER: str = os.getenv("DB_USER", "genovate")
