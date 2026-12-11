@@ -24,6 +24,7 @@ from .api import (
     websocket,
     nanoforge,
     neuroforge,
+    partnerships,
 )
 
 @asynccontextmanager
@@ -76,6 +77,7 @@ app.include_router(chronothera.router, prefix="/api/v1")
 app.include_router(provisioning.router, prefix="/api/v1")
 app.include_router(spend.router, prefix="/api/v1")
 app.include_router(nanoforge.router, prefix="/api/v1")
+app.include_router(neuroforge.router, prefix="/api/v1")
 # Partnerships is a global dashboard resource. The router retains its
 # historical `/dashboard/program/partnerships` API path for compatibility with
 # existing clients while the UI page itself lives at `/partnerships`.
