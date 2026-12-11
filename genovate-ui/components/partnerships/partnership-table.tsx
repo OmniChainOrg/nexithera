@@ -43,7 +43,13 @@ export function PartnershipTable() {
   };
 
   if (inquiries.isLoading) return <Card><CardContent className="p-6 text-sm text-muted-foreground">Loading partnership inquiries…</CardContent></Card>;
-  if (inquiries.isError) return <Card><CardContent className="p-6 text-sm text-destructive">Could not load partnership inquiries: {(inquiries.error as Error).message}</CardContent></Card>;
+  if (inquiries.isError) {
+    const error = inquiries.error as { message?: string; status?: number };
+    const detail = error.status === 401
+      ? 'Dashboard authentication is missing. Set NEXT_PUBLIC_DASHBOARD_AUTH_TOKEN or sign in to the host dashboard, then reload.'
+      : error.message;
+    return <Card><CardContent className="p-6 text-sm text-destructive">Could not load partnership inquiries: {detail}</CardContent></Card>;
+  }
 
   return (
     <Card>
