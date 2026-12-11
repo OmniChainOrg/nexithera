@@ -104,3 +104,16 @@ def test_endpoints_return_503_when_runner_not_configured():
     resp = client.get("/api/v1/neuroforge/intervention/patient-001")
 
     assert resp.status_code == 503
+
+
+def test_mock_runner_end_to_end_clamps_coherence_at_zero():
+    import asyncio
+
+    from app.kernel_adapter import MockNeuroKernel, MockNeuroRunner
+
+    runner = MockNeuroRunner(MockNeuroKernel())
+    asyncio.run(runner.ingest_scan("patient-001", {}, "zone_alzheimers_baseline"))
+    trajectory = asyncio.run(runner.simulate_decline("patient-001", years=30))
+
+    assert len(trajectory["swarm_coherence"]) == 30
+    assert min(trajectory["swarm_coherence"]) == 0.0
