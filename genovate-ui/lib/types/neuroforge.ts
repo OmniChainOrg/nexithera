@@ -23,3 +23,11 @@ export interface NeuroScanIngestResponse {
   twin_id: string;
   nodes: number;
 }
+
+export interface NeuroChainSyncResponse {
+  status: string;
+  tx_id: string;
+  record_id: string;
+  patient_hash: string;
+  twin_state_hash: string;
+}
