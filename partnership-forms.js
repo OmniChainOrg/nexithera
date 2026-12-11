@@ -59,7 +59,9 @@
           body: JSON.stringify(payload),
         });
         const result = await response.json();
-        if (!response.ok) throw new Error(result.error || 'Unable to send your inquiry.');
+        if (!response.ok || result.accepted !== true || !result.inquiryId) {
+          throw new Error(result.error || 'The inquiry was not saved. Please try again.');
+        }
         form.reset();
         if (objective) updateObjective(form, objective.value);
         setStatus(form, result.message || 'Your inquiry has been received. NexiThera will be in touch.', 'success');

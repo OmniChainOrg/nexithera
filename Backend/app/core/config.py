@@ -5,6 +5,11 @@ load_dotenv()
 
 class Settings:
     # Database
+    # Render provisions a single DATABASE_URL. Keep the component settings as
+    # a local-development fallback, but prefer the URL everywhere in
+    # production so every service targets the same database.
+    DATABASE_URL: str = os.getenv("DATABASE_URL", "")
+    DATABASE_SSL: bool = os.getenv("DATABASE_SSL", "false").lower() == "true"
     DB_HOST: str = os.getenv("DB_HOST", "localhost")
     DB_PORT: str = os.getenv("DB_PORT", "5432")
     DB_USER: str = os.getenv("DB_USER", "genovate")

@@ -32,3 +32,9 @@ test('all five TherapeuticOS applications have preselected inquiry forms', () =>
     assert.match(html, /action="\/api\/partnership-inquiries"/);
   }
 });
+
+test('partnership form requires a persisted inquiry id before showing success', () => {
+  const script = fs.readFileSync(path.join(root, 'partnership-forms.js'), 'utf8');
+  assert.match(script, /result\.accepted !== true/);
+  assert.match(script, /!result\.inquiryId/);
+});
