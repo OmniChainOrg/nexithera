@@ -9,6 +9,7 @@ import {
   Download,
   FolderOpen,
   GitBranch,
+  Handshake,
   Home,
   LayoutDashboard,
   Microscope,
@@ -62,6 +63,7 @@ const PROGRAM_NAV: NavItem[] = [
   { href: '/agents', label: 'Agents', icon: Microscope, programScoped: true },
   { href: '/guardian', label: 'Guardian', icon: ShieldCheck, programScoped: true },
   { href: '/simulations', label: 'Simulations', icon: GitBranch, programScoped: true },
+  { href: '/partnerships', label: 'Partnerships', icon: Handshake, programScoped: true },
 ];
 
 export function Sidebar() {

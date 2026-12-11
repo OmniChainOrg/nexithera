@@ -42,8 +42,15 @@ function buildUrl(path: string, query?: RequestOptions['query']): string {
   return url.toString();
 }
 
+function dashboardAuthorization(): string | undefined {
+  if (typeof window === 'undefined') return undefined;
+  const token = window.sessionStorage.getItem('therapeutic-os-auth-token');
+  return token ? `Bearer ${token}` : undefined;
+}
+
 export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const { json, query, headers, signal, ...rest } = options;
+  const authorization = dashboardAuthorization();
 
   const init: RequestInit = {
     ...rest,
@@ -51,6 +58,7 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
     headers: {
       Accept: 'application/json',
       ...(json !== undefined ? { 'Content-Type': 'application/json' } : {}),
+      ...(authorization ? { Authorization: authorization } : {}),
       ...headers,
     },
   };

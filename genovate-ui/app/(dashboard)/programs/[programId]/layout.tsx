@@ -16,6 +16,7 @@ const TABS = [
   { href: 'agents', label: 'Agents' },
   { href: 'guardian', label: 'Guardian' },
   { href: 'simulations', label: 'Simulations' },
+  { href: 'partnerships', label: 'Partnerships' },
 ];
 
 export default function ProgramLayout({
