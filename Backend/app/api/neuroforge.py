@@ -10,7 +10,7 @@ from typing import Any, Mapping, Protocol
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
-from app.services.samd_anchor import SamdAnchorError
+from app.kernel_adapter import ChainAnchorError
 
 router = APIRouter(prefix="/neuroforge", tags=["neuroforge"])
 
@@ -126,6 +126,6 @@ async def sync_to_chain(
         result = await runner.sync_to_chain(patient_id)
     except LookupError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
-    except SamdAnchorError as exc:
+    except ChainAnchorError as exc:
         raise HTTPException(status_code=502, detail=str(exc)) from exc
     return SyncResponse(**result)

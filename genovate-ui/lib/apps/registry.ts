@@ -53,6 +53,17 @@ export const APP_REGISTRY: AppManifest[] = [
     required_tier: 'TIER_B',
   },
   {
+    id: 'neuroforge',
+    name: 'NeuroForge',
+    description: 'Cognitive decline forecasting with swarm coherence and nanobot intervention planning.',
+    icon: '/icons/neuroforge.svg',
+    route: '/apps/neuroforge',
+    status: 'ACTIVE',
+    installable: false,
+    download_url: downloadUrl('neuroforge'),
+    required_tier: 'TIER_B',
+  },
+  {
     id: 'nanoforge',
     name: 'NanoForge',
     description: 'Deterministic DNA Origami synthesis and nanobot design via Swarm Consensus.',
