@@ -24,11 +24,11 @@ export interface PartnershipInquiry {
 export const partnershipsApi = {
   list: (options?: { status?: PartnershipInquiryStatus; limit?: number; offset?: number; signal?: AbortSignal }) => {
     const { signal, ...query } = options ?? {};
-    return api.get<PartnershipInquiry[]>('/dashboard/program/partnerships', { query, signal });
+    return api.get<PartnershipInquiry[]>('/api/v1/dashboard/program/partnerships', { query, signal });
   },
   updateStatus: (id: string, status: PartnershipInquiryStatus) =>
     api.patch<{ id: string; status: PartnershipInquiryStatus; updated_at: string }>(
-      `/dashboard/program/partnerships/${encodeURIComponent(id)}`,
+      `/api/v1/dashboard/program/partnerships/${encodeURIComponent(id)}`,
       { status },
     ),
 };

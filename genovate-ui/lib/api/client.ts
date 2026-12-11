@@ -30,8 +30,16 @@ export interface RequestOptions extends Omit<RequestInit, 'body'> {
 }
 
 function buildUrl(path: string, query?: RequestOptions['query']): string {
+  // Resource modules may use the fully registered FastAPI path. Avoid
+  // duplicating /api/v1 when NEXT_PUBLIC_API_URL already includes that prefix.
+  const normalizedPath =
+    path.startsWith('/api/v1/') && API_BASE_URL.replace(/\/$/, '').endsWith('/api/v1')
+      ? path.slice('/api/v1'.length)
+      : path;
   const url = new URL(
-    path.startsWith('http') ? path : `${API_BASE_URL.replace(/\/$/, '')}/${path.replace(/^\//, '')}`,
+    normalizedPath.startsWith('http')
+      ? normalizedPath
+      : `${API_BASE_URL.replace(/\/$/, '')}/${normalizedPath.replace(/^\//, '')}`,
   );
   if (query) {
     for (const [key, value] of Object.entries(query)) {

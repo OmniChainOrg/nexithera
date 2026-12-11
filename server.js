@@ -31,7 +31,7 @@ async function handleChronoTheraApi(req, res, requestPath) {
 }
 const server = http.createServer((req, res) => {
   const requestPath = decodeURIComponent(req.url.split('?')[0]);
-  if (req.method === 'POST' && requestPath === '/api/partnership-inquiries') {
+  if (req.method === 'POST' && (requestPath === '/api/partnership-inquiries' || requestPath === '/api/v1/partnership-inquiries')) {
     readJson(req).then((body) => handlePartnershipInquiry(req, res, body)).catch((error) => sendJson(res, 400, { error: error.message || 'Invalid inquiry.' }));
     return;
   }
