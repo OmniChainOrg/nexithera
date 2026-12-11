@@ -43,8 +43,12 @@ function buildUrl(path: string, query?: RequestOptions['query']): string {
 }
 
 function dashboardAuthorization(): string | undefined {
-  if (typeof window === 'undefined') return undefined;
-  const token = window.sessionStorage.getItem('therapeutic-os-auth-token');
+  const sessionToken =
+    typeof window === 'undefined' ? null : window.sessionStorage.getItem('therapeutic-os-auth-token');
+  // The dashboard currently has no login screen. Deployments can provide the
+  // existing dashboard bearer token through this public runtime setting; a
+  // session token still takes precedence when one is present.
+  const token = sessionToken ?? process.env.NEXT_PUBLIC_DASHBOARD_AUTH_TOKEN;
   return token ? `Bearer ${token}` : undefined;
 }
 
