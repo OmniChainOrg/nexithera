@@ -21,3 +21,19 @@ export function useUpdatePartnershipInquiryStatus() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey }),
   });
 }
+
+export function useDeletePartnershipInquiry() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => partnershipsApi.delete(id),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey }),
+  });
+}
+
+export function useDeleteAllPartnershipInquiries() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => partnershipsApi.deleteAll(),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey }),
+  });
+}

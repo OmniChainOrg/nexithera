@@ -31,4 +31,7 @@ export const partnershipsApi = {
       `/api/v1/dashboard/program/partnerships/${encodeURIComponent(id)}`,
       { status },
     ),
+  delete: (id: string) =>
+    api.delete<void>(`/api/v1/dashboard/program/partnerships/${encodeURIComponent(id)}`),
+  deleteAll: () => api.delete<void>('/api/v1/dashboard/program/partnerships'),
 };

@@ -1,11 +1,16 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { ArrowDown, ArrowUp, Check, ChevronDown, ChevronUp } from 'lucide-react';
+import { ArrowDown, ArrowUp, Check, ChevronDown, ChevronUp, Trash2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { usePartnershipInquiries, useUpdatePartnershipInquiryStatus } from '@/lib/hooks/use-partnerships';
+import {
+  useDeleteAllPartnershipInquiries,
+  useDeletePartnershipInquiry,
+  usePartnershipInquiries,
+  useUpdatePartnershipInquiryStatus,
+} from '@/lib/hooks/use-partnerships';
 import type { PartnershipInquiry, PartnershipInquiryStatus } from '@/lib/api/partnerships';
 import { formatDateTime, titleCase } from '@/lib/utils/formatters';
 
@@ -24,6 +29,8 @@ const statusClass: Record<PartnershipInquiryStatus, string> = {
 export function PartnershipTable() {
   const inquiries = usePartnershipInquiries();
   const updateStatus = useUpdatePartnershipInquiryStatus();
+  const deleteInquiry = useDeletePartnershipInquiry();
+  const deleteAll = useDeleteAllPartnershipInquiries();
   const [sortKey, setSortKey] = useState<SortKey>('submitted_at');
   const [descending, setDescending] = useState(true);
   const [expanded, setExpanded] = useState<string | null>(null);
@@ -72,7 +79,7 @@ export function PartnershipTable() {
 
   return (
     <Card>
-      <CardHeader><CardTitle className="flex items-center justify-between"><span>Partnership inquiries</span><span className="text-sm font-normal text-muted-foreground">{sorted.length} records</span></CardTitle></CardHeader>
+      <CardHeader><CardTitle className="flex items-center justify-between"><span>Partnership inquiries</span><span className="flex items-center gap-3 text-sm font-normal text-muted-foreground">{sorted.length} records{sorted.length > 0 && <Button variant="destructive" size="sm" disabled={deleteAll.isPending} onClick={() => { if (window.confirm(`Permanently delete all ${sorted.length} partnership inquiries, including test records?`)) deleteAll.mutate(); }}><Trash2 className="h-3.5 w-3.5" />Delete all</Button>}</span></CardTitle></CardHeader>
       <CardContent>
         {sorted.length === 0 ? <p className="text-sm text-muted-foreground">No partnership inquiries have been submitted yet.</p> : (
           <div className="overflow-x-auto">
@@ -94,7 +101,7 @@ export function PartnershipTable() {
                     <td className="max-w-[280px] px-3 py-3"><button type="button" className="text-left text-muted-foreground hover:text-foreground" onClick={() => setExpanded(isExpanded ? null : inquiry.id)}>{isExpanded ? inquiry.message : truncate(inquiry.message)} <span className="ml-1 inline-flex align-middle text-primary">{isExpanded ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}</span></button></td>
                     <td className="whitespace-nowrap px-3 py-3 text-muted-foreground">{formatDateTime(inquiry.submitted_at)}</td>
                     <td className="px-3 py-3"><Badge variant="outline" className={statusClass[inquiry.status]}>{titleCase(inquiry.status)}</Badge></td>
-                    <td className="px-3 py-3">{inquiry.status === 'new' && <Button variant="outline" size="sm" disabled={updateStatus.isPending} onClick={() => updateStatus.mutate({ id: inquiry.id, status: 'reviewed' })}><Check className="mr-1 h-3.5 w-3.5" />Mark reviewed</Button>}</td>
+                    <td className="px-3 py-3"><div className="flex flex-wrap gap-2">{inquiry.status === 'new' && <Button variant="outline" size="sm" disabled={updateStatus.isPending || deleteInquiry.isPending} onClick={() => updateStatus.mutate({ id: inquiry.id, status: 'reviewed' })}><Check className="mr-1 h-3.5 w-3.5" />Mark reviewed</Button>}<Button variant="destructive" size="sm" disabled={deleteInquiry.isPending || updateStatus.isPending} onClick={() => { if (window.confirm(`Permanently delete the inquiry from ${inquiry.first_name} ${inquiry.last_name}?`)) deleteInquiry.mutate(inquiry.id); }}><Trash2 className="h-3.5 w-3.5" />Delete</Button></div></td>
                   </tr>;
                 })}
               </tbody>

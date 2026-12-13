@@ -3,7 +3,7 @@
 from typing import Optional
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from pydantic import BaseModel, Field
 
 from ..core.database import db
@@ -73,3 +73,31 @@ async def update_partnership_inquiry(
     if not row:
         raise HTTPException(status_code=404, detail="Partnership inquiry not found")
     return dict(row)
+
+
+@router.delete("/{inquiry_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_partnership_inquiry(
+    inquiry_id: UUID,
+    _user_email: str = Depends(get_user_from_auth),
+):
+    """Permanently remove one inquiry from the dashboard database."""
+    pool = await db.get_pool()
+    async with pool.acquire() as conn:
+        result = await conn.execute(
+            "DELETE FROM partnership_inquiries WHERE id = $1",
+            inquiry_id,
+        )
+    if result == "DELETE 0":
+        raise HTTPException(status_code=404, detail="Partnership inquiry not found")
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.delete("", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_all_partnership_inquiries(
+    _user_email: str = Depends(get_user_from_auth),
+):
+    """Permanently remove all inquiries, including test submissions."""
+    pool = await db.get_pool()
+    async with pool.acquire() as conn:
+        await conn.execute("DELETE FROM partnership_inquiries")
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
