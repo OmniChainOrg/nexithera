@@ -24,6 +24,8 @@ export class ApiError extends Error {
 export interface RequestOptions extends Omit<RequestInit, 'body'> {
   /** JSON body — will be stringified and sent with `Content-Type: application/json`. */
   json?: unknown;
+  /** Overrides API_BASE_URL for routes served outside `/api/v1` (e.g. the KC-Settle gateway). */
+  baseUrl?: string;
   /** Query parameters appended to the URL. Values are stringified; `null`/`undefined` are skipped. */
   query?: Record<string, unknown>;
   /** Forward an AbortSignal from TanStack Query for cancellation. */
@@ -62,7 +64,7 @@ function dashboardAuthorization(): string | undefined {
 }
 
 export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
-  const { json, query, headers, signal, ...rest } = options;
+  const { json, query, headers, signal, baseUrl, ...rest } = options;
   const authorization = dashboardAuthorization();
 
   const init: RequestInit = {
@@ -82,7 +84,7 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
 
   let response: Response;
   try {
-    response = await fetch(buildUrl(path, query), init);
+    response = await fetch(buildUrl(path, query, baseUrl), init);
   } catch (error) {
     const detail = error instanceof Error ? error.message : 'network request failed';
     throw new ApiError(`Unable to reach Genovate API at ${API_BASE_URL}: ${detail}`, 0, null);
