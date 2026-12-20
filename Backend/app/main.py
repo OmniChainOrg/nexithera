@@ -25,6 +25,7 @@ from .api import (
     nanoforge,
     neuroforge,
     partnerships,
+    kc_settle,
 )
 
 @asynccontextmanager
@@ -82,6 +83,8 @@ app.include_router(neuroforge.router, prefix="/api/v1")
 # historical `/dashboard/program/partnerships` API path for compatibility with
 # existing clients while the UI page itself lives at `/partnerships`.
 app.include_router(partnerships.router, prefix="/api/v1")
+# KC-Settle gateway: routes already carry the /v1/kc-settle prefix (spec path).
+app.include_router(kc_settle.router)
 # WebSocket routes are mounted at the root (no /api/v1 prefix) since the
 # frontend already speaks `/ws/program/{program_id}` (PR #8).
 app.include_router(websocket.router)

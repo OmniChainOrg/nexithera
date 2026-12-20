@@ -34,6 +34,11 @@ class Settings:
     # EpistemicOS — REAL MODE now
     EPISTEMICOS_URL: str = os.getenv("EPISTEMICOS_URL", "http://epistemicos:8000")
     EPISTEMICOS_MOCK_MODE: bool = os.getenv("EPISTEMICOS_MOCK_MODE", "false").lower() == "true"
+    # KC-Settle gateway. Trust in proxy identity headers is off unless explicitly enabled.
+    KC_SETTLE_SERVICE_TOKEN: str = os.getenv("KC_SETTLE_SERVICE_TOKEN", "")
+    KC_SETTLE_TRUST_PROXY_HEADERS: bool = os.getenv("KC_SETTLE_TRUST_PROXY_HEADERS", "false").lower() == "true"
+    # JSON object: {"<institution_id>": ["read", "submit", "policy_admin", "audit"]}. Empty means no access.
+    KC_SETTLE_ACL: str = os.getenv("KC_SETTLE_ACL", "{}")
     EPISTEMICOS_API_KEY: str = os.getenv("EPISTEMICOS_API_KEY", "")
     EPISTEMICOS_TIMEOUT_INGEST: int = int(os.getenv("EPISTEMICOS_TIMEOUT_INGEST", "120"))
     EPISTEMICOS_TIMEOUT_SIMULATE: int = int(os.getenv("EPISTEMICOS_TIMEOUT_SIMULATE", "300"))
